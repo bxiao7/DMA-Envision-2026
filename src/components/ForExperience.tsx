@@ -105,8 +105,8 @@ export function ForExperience({
 
   return (
     <>
-      {/* 02 What are you after? */}
-      <section className="py-12">
+      {/* 01 What are you after? */}
+      <section className="pb-12 pt-10">
         <SectionHeading {...s.ask} />
         <div className="rounded-[32px] bg-white p-7 ring-1 ring-line sm:p-10">
           {result ? (
@@ -176,18 +176,10 @@ export function ForExperience({
 
       {sg && result && (
         <div ref={resultsRef} key={result.id} className="scroll-mt-6">
-          {/* 03 The opportunity */}
-          <section className="rise py-12">
-            <SectionHeading {...s.opportunity} />
-            <div className="rounded-[32px] bg-accent px-8 py-14 sm:px-14 sm:py-20">
-              <p className="font-display text-xl font-semibold text-ink/75 sm:text-2xl">{sg.headline}</p>
-              <p className="mt-4 max-w-5xl font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-[2.6rem]">{sg.opportunity}</p>
-            </div>
-          </section>
-
-          {/* 04 Ideas */}
+          {/* 02 Three starting ideas */}
           <section className="py-12">
             <SectionHeading {...s.concepts} />
+            <p className="-mt-3 mb-8 max-w-3xl font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">{sg.headline}</p>
             <div className="grid gap-5 lg:grid-cols-3">
               {sg.concepts.map((c, i) => (
                 <article key={i} className="rise flex flex-col rounded-3xl bg-white p-7 ring-1 ring-line sm:p-8" style={{ animationDelay: `${i * 90}ms` }}>
@@ -207,41 +199,42 @@ export function ForExperience({
                 </article>
               ))}
             </div>
-          </section>
 
-          {/* Grounding: which research facts this answer was built from */}
-          {cited.length > 0 && (
-            <section className="pb-6">
-              <div className="rounded-3xl border border-line bg-white/60 p-6 sm:p-8">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="font-display text-xl font-bold">{t.groundedTitle}</h3>
-                  <p className="text-sm text-muted">
-                    {t.groundedStats
-                      .replace("{total}", String(facts.length))
-                      .replace("{retrieved}", String(result.retrieved.length || cited.length))
-                      .replace("{cited}", String(cited.length))}
-                  </p>
-                </div>
-                <ul className="mt-5 grid gap-3 md:grid-cols-2">
+            {/* Sources: small and collapsed by default */}
+            {cited.length > 0 && (
+              <details className="group mt-5 rounded-2xl bg-white/60 ring-1 ring-line open:bg-white">
+                <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 text-sm [&::-webkit-details-marker]:hidden">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-paper ring-1 ring-line">
+                    <svg viewBox="0 0 12 12" className="h-3 w-3 transition group-open:rotate-90" aria-hidden>
+                      <path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span className="font-medium text-ink">
+                    {t.groundedSummary.replace("{cited}", String(cited.length)).replace("{total}", String(facts.length))}
+                  </span>
+                  <span className="ml-auto font-semibold text-accent-dark group-open:hidden">{t.groundedShow}</span>
+                  <span className="ml-auto hidden font-semibold text-accent-dark group-open:inline">{t.groundedHide}</span>
+                </summary>
+                <ul className="grid gap-2 px-5 pb-5 md:grid-cols-2">
                   {cited.map((f) => (
-                    <li key={f.id} className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
-                      <span className="mt-0.5 h-fit shrink-0 rounded-full bg-paper px-2 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-accent-dark ring-1 ring-line">
-                        {f.section}
+                    <li key={f.id} className="flex gap-3 rounded-xl bg-paper/60 p-3 ring-1 ring-line">
+                      <span className="mt-0.5 h-fit shrink-0 rounded-full bg-white px-2 py-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-dark ring-1 ring-line">
+                        {t.sectionLabels[f.section] ?? f.section}
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm leading-relaxed text-ink">{f.fact}</p>
                         <a href={f.source} target="_blank" rel="noopener noreferrer" title={f.source} className="mt-1 block max-w-full truncate text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
-                          {hostOf(f.source)}
+                          {hostOf(f.source)} ↗
                         </a>
                       </div>
                     </li>
                   ))}
                 </ul>
-              </div>
-            </section>
-          )}
+              </details>
+            )}
+          </section>
 
-          {/* 05 A first look */}
+          {/* 03 A first look */}
           <section className="py-12">
             <SectionHeading {...s.firstLook} />
             <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
@@ -254,7 +247,7 @@ export function ForExperience({
             </div>
           </section>
 
-          {/* 06 Next step */}
+          {/* 04 Next step */}
           <section className="py-12">
             <div className="rounded-[32px] bg-ink px-8 py-14 text-paper sm:px-14 sm:py-16">
               <SectionHeading {...s.nextStep} light />

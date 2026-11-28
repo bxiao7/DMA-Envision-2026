@@ -15,7 +15,8 @@ export const timHortons: CompanyResearch = {
 
   headline: "Canada already has its Tims rituals. Let's invite the next generation to start theirs.",
   intro:
-    "Envision makes campaigns people take part in, not just watch. We spent time with Tim Hortons' public story this year. Here's what stood out, and a quick way to see what we'd do with whatever you're working on.",
+    "We've read your newsroom, Q3 earnings call and trade coverage, from matcha's afternoon crowd to Team Canada and 40 years of Roll Up To Win. Tell us what you're working on and we'll show you where Envision would start.",
+  researchedOn: "Nov 2026",
 
   noticed: [
     {

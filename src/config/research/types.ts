@@ -41,12 +41,14 @@ export interface CompanyResearch {
   /** Optional: who the link is for. Shown as "Prepared for Jane Doe, CMO". */
   recipient?: { name?: string; title?: string };
 
-  /** Big line at the top of the page. */
+  /** One line about their moment. Shown on Envision's internal index (/), not on the company page. */
   headline: string;
-  /** One or two sentences under the headline. */
-  intro: string;
-  /** Exactly 3 public facts shown as "What we noticed", each with a source link. */
-  noticed: { observation: string; detail: string; sourceUrl: string }[];
+  /** Optional: one or two sentences under "We've done our research on …". Defaults to content.forPage.defaultIntro. */
+  intro?: string;
+  /** Optional: when the research was done, e.g. "November 2026". Shown on the page. */
+  researchedOn?: string;
+  /** Optional: best 3 trigger facts as cards. Kept for reference and outreach emails; not shown on the page. */
+  noticed?: { observation: string; detail: string; sourceUrl: string }[];
 
   /**
    * The research knowledge base: one public, sourced fact per entry.

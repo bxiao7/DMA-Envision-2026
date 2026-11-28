@@ -6,8 +6,7 @@ import { getCompany } from "@/config/research";
 import { DEMO_DELAY_MS, DEMO_MODE, LIVE_STEP_MS } from "@/lib/config";
 import { getResponse } from "@/lib/store";
 import { Wordmark } from "@/components/Wordmark";
-import { SourceLink } from "@/components/SourceLink";
-import { SectionHeading } from "@/components/SectionHeading";
+import { sourceHost } from "@/components/SourceLink";
 import { ViewTracker } from "@/components/ViewTracker";
 import { ForExperience } from "@/components/ForExperience";
 
@@ -21,6 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: c ? `For ${c.company} · ${content.agencyName}` : content.agencyName };
 }
 
+/** Order the "Covers" chips appear in. */
+const SECTION_ORDER = ["trigger", "product", "audience", "brand", "marketing", "community", "partnerships", "goals"];
+
 export default async function ForCompanyPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { r } = await searchParams;
@@ -29,11 +31,17 @@ export default async function ForCompanyPage({ params, searchParams }: Props) {
 
   const t = content.forPage;
   const existing = r ? getResponse(r) : undefined;
-  const initial = existing && existing.slug === c.slug
-    ? { id: existing.id, needs: existing.needs, message: existing.message, suggestion: existing.suggestion, retrieved: existing.retrieved ?? [] }
-    : null;
+  const initial =
+    existing && existing.slug === c.slug
+      ? { id: existing.id, needs: existing.needs, message: existing.message, suggestion: existing.suggestion, retrieved: existing.retrieved ?? [] }
+      : null;
   const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / t.loadingSteps.length) : LIVE_STEP_MS;
   const recipient = [c.recipient?.name, c.recipient?.title].filter(Boolean).join(", ");
+
+  // Research proof
+  const sourceCount = new Set(c.facts.map((f) => sourceHost(f.source))).size;
+  const present = new Set<string>(c.facts.map((f) => f.section));
+  const covers = SECTION_ORDER.filter((s) => present.has(s)).map((s) => t.sectionLabels[s] ?? s);
 
   return (
     <div className="min-h-screen">
@@ -46,25 +54,48 @@ export default async function ForCompanyPage({ params, searchParams }: Props) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-6 pb-20 sm:px-10">
-        <section className="rise pb-12 pt-10 sm:pt-16">
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-muted">
-            {t.preparedFor} {recipient ? `${recipient}` : ""}
-          </p>
-          <p className="mt-2 font-display text-2xl font-bold text-accent-dark sm:text-3xl">{c.company}</p>
-          <h1 className="mt-6 max-w-5xl font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">{c.headline}</h1>
-          <p className="mt-6 max-w-3xl text-xl leading-relaxed text-muted">{c.intro}</p>
-        </section>
-
-        <section className="py-12">
-          <SectionHeading {...t.sections.noticed} />
-          <div className="grid gap-5 lg:grid-cols-3">
-            {c.noticed.slice(0, 3).map((n, i) => (
-              <article key={i} className="rise flex flex-col rounded-3xl bg-white p-7 ring-1 ring-line" style={{ animationDelay: `${i * 80}ms` }}>
-                <h3 className="font-display text-2xl font-bold leading-snug">{n.observation}</h3>
-                <p className="mt-3 flex-1 text-lg leading-relaxed text-muted">{n.detail}</p>
-                <SourceLink url={n.sourceUrl} />
-              </article>
-            ))}
+        {/* Research proof: short, so busy execs get to the question fast */}
+        <section className="rise pb-4 pt-6 sm:pt-10">
+          <div className="rounded-[28px] bg-white p-7 ring-1 ring-line sm:p-9">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              {t.preparedFor} {recipient ? `${recipient} · ` : ""}
+              <span className="text-accent-dark">{c.company}</span>
+            </p>
+            <div className="mt-4 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+              <div>
+                <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                  {t.heroTitle.replace("{company}", c.company)}
+                </h1>
+                <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">{c.intro || t.defaultIntro}</p>
+              </div>
+              <dl className="grid grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-paper px-4 py-3 ring-1 ring-line">
+                  <dt className="sr-only">{t.proofFacts}</dt>
+                  <dd className="font-display text-3xl font-bold tabular-nums">{c.facts.length}</dd>
+                  <p className="text-xs font-medium text-muted">{t.proofFacts}</p>
+                </div>
+                <div className="rounded-2xl bg-paper px-4 py-3 ring-1 ring-line">
+                  <dt className="sr-only">{t.proofSources}</dt>
+                  <dd className="font-display text-3xl font-bold tabular-nums">{sourceCount}</dd>
+                  <p className="text-xs font-medium text-muted">{t.proofSources}</p>
+                </div>
+                <div className="rounded-2xl bg-paper px-4 py-3 ring-1 ring-line">
+                  <dt className="sr-only">{t.proofDate}</dt>
+                  <dd className="font-display text-base font-bold leading-tight">{c.researchedOn ?? "Recently"}</dd>
+                  <p className="text-xs font-medium text-muted">{t.proofDate}</p>
+                </div>
+              </dl>
+            </div>
+            {covers.length > 0 && (
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+                <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t.coversLabel}</span>
+                {covers.map((label) => (
+                  <span key={label} className="rounded-full bg-paper px-3 py-1 text-sm font-medium text-ink ring-1 ring-line">
+                    {label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 

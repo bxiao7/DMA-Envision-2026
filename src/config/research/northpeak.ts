@@ -13,8 +13,6 @@ export const northpeak: CompanyResearch = {
   recipient: { name: "Alex Morgan", title: "VP Marketing" },
 
   headline: "Ridgeline is heading to US trails. We have some ideas about the welcome.",
-  intro:
-    "We spent some time with Northpeak's public story before writing to you. Here's what stood out, and a quick way to see what Envision would do with it.",
 
   noticed: [
     {

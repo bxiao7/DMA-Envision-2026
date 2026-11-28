@@ -90,15 +90,33 @@ export const content = {
     preparedFor: "Prepared for",
     preparedBy: "Prepared by Envision",
     sections: {
-      noticed: { number: "01", title: "What we noticed" },
-      ask: { number: "02", title: "What are you after?" },
-      opportunity: { number: "03", title: "The opportunity" },
-      concepts: { number: "04", title: "Three starting ideas" },
-      firstLook: { number: "05", title: "A first look" },
-      nextStep: { number: "06", title: "Next step" },
+      ask: { number: "01", title: "What are you after?" },
+      concepts: { number: "02", title: "Three starting ideas" },
+      firstLook: { number: "03", title: "A first look" },
+      nextStep: { number: "04", title: "Next step" },
     },
-    askIntro:
-      "Tell us what's missing in your marketing right now, or what you're hoping to do next. We'll answer with a few ideas the Envision way, built on what we already know about you.",
+    /** Top of the page. {company} is replaced with the company name. */
+    heroTitle: "We've done our research on {company}.",
+    /** Used when a company file has no intro of its own. */
+    defaultIntro:
+      "We've read your newsroom, earnings calls and trade press, so there's nothing to brief us on. Tell us what you're working on and we'll show you where Envision would start.",
+    proofFacts: "facts gathered",
+    proofSources: "public sources",
+    proofDate: "Researched",
+    coversLabel: "Covers",
+    /** Friendly names for research sections, shown as "Covers" chips. */
+    sectionLabels: {
+      trigger: "Recent moves",
+      product: "Menu & launches",
+      audience: "Audience",
+      brand: "Brand & rituals",
+      marketing: "Campaigns",
+      community: "Community",
+      partnerships: "Partnerships",
+      goals: "Stated goals",
+      overview: "Company",
+    } as Record<string, string>,
+    askIntro: "Pick what fits, or tell us in a sentence. We'll answer with three ideas built on what we already know about you.",
     needLabel: "Pick any that fit",
     /** Default quick picks. A company file can override these with needOptions. */
     needOptions: [
@@ -123,9 +141,10 @@ export const content = {
       "Laying out your page…",
     ],
     youSaid: "You told us",
-    groundedTitle: "What this is built on",
-    /** {total} research notes, {retrieved} retrieved for your answer, {cited} cited */
-    groundedStats: "Matched your answer against {total} research notes · {retrieved} retrieved · {cited} cited",
+    /** Collapsed sources line under the ideas. {cited} and {total} are replaced. */
+    groundedSummary: "Built on {cited} of {total} facts from our research",
+    groundedShow: "Show sources",
+    groundedHide: "Hide sources",
     howItWorksLink: "How this page was made",
     tryAgain: "Ask about something else",
     resultIntro: "Here's where we'd start.",

@@ -16,8 +16,15 @@ export const template: CompanyResearch = {
   website: "https://[company].com",
   recipient: { name: "[First Last]", title: "[CMO / VP Marketing]" },
 
+  // Shown on the page under "We've done our research on [Company]." Name 2–3 specific things you read.
+  intro: "[We've read your … from [specific thing] to [specific thing]. Tell us what you're working on and we'll show you where Envision would start.]",
+  researchedOn: "[Mon YYYY, e.g. Nov 2026]",
+
+  // Six quick picks for "What are you after?", in the CMO's own language (optional; defaults exist).
+  needOptions: ["[Need 1]", "[Need 2]", "[Need 3]", "[Need 4]", "[Need 5]", "[Need 6]"],
+
+  // Internal only (index page and outreach emails), not shown on the company page.
   headline: "[One warm line about their moment, max ~14 words]",
-  intro: "[1–2 sentences: we did our homework, here's a quick way to see what Envision would do]",
 
   noticed: [
     { observation: "[Fact 1 title]", detail: "[1–2 sentences]", sourceUrl: "https://[source-1]" },
