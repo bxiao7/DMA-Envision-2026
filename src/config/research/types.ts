@@ -32,7 +32,7 @@ export interface ResearchFact {
  * Everything here is written ahead of time (by research), then reviewed by the team.
  */
 export interface CompanyResearch {
-  /** Used in the link: /for/<slug>. Lowercase, no spaces (e.g. "northpeak"). */
+  /** Used in the link: /for/<slug>. Lowercase, no spaces (e.g. "garmin"). */
   slug: string;
   /** Set to false to hide the page until the research has been reviewed. */
   enabled: boolean;

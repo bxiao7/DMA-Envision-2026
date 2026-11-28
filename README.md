@@ -48,9 +48,9 @@ If Claude Code is installed and logged in on the laptop running the demo, live m
 2. Set `DEMO_MODE=false` (live) or `DEMO_MODE=true` (safe, offline).
 3. Restart the server (`Ctrl+C`, then `npm run dev` or `npm start`).
 
-Pre-written playbooks (Northpeak, and `[DEMO BRAND]` once enabled) are served whenever the typed website contains one of their `matchDomains`, in **both** modes. So `northpeakoutfitters.com` always shows the fictional Northpeak playbook, and any real site is generated live. In demo mode, any other website shows the first pre-written playbook. The home page footer shows a small "Demo mode" marker when demo mode is on.
+Researched companies (Tim Hortons, Garmin) double as pre-written playbooks for the website generator: typing their website serves their reviewed research in **both** modes, and any other site is generated live. In demo mode, any other website shows the first researched company. The home page footer shows a small "Demo mode" marker when demo mode is on.
 
-**Safety nets in live mode.** Typos, social links (LinkedIn etc.) and sites with too little readable text get a friendly message plus a "View a sample playbook instead" button. If the site can't be reached, the AI fails, or the run takes over ~45 seconds, the app automatically shows the Northpeak sample with a small banner. If the venue Wi-Fi is down, switch to `DEMO_MODE=true`.
+**Safety nets in live mode.** Typos, social links (LinkedIn etc.) and sites with too little readable text get a friendly message plus a "View a sample playbook instead" button. If the site can't be reached, the AI fails, or the run takes over ~45 seconds, the app automatically shows a pre-written sample with a small banner. If the venue Wi-Fi is down, switch to `DEMO_MODE=true`.
 
 ## Where to edit things (no coding needed)
 
@@ -65,12 +65,10 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 | How it works page copy | `content.howItWorks` in `src/config/content.ts` |
 | All on-screen wording (headlines, buttons, quick-pick needs, form labels, errors, footer, kiosk text, tool name) | `src/config/content.ts` |
 | The AI prompts: the personalized-page prompt (`SUGGESTION_SYSTEM_PROMPT`) and the website-generator prompt, sharing the **`[ENVISION'S CREATIVE PRINCIPLES]`** section for your team to write | `src/config/prompt.ts` |
-| Pre-written playbooks for the website generator: **Northpeak Outfitters** (fictional) and the **`[DEMO BRAND]`** slot | `src/config/demo.ts` |
+| Pre-written playbooks for the website generator: built automatically from the research files | `src/config/demo.ts` |
 | Fake rows on the admin dashboard | `src/config/seed.ts` |
 
-**To add a target company:** research it using `docs/research/RESEARCH_TEMPLATE.md`, then copy `src/config/research/_template.ts` to a new file (e.g. `brandname.ts`) and fill in every field from public, sourced information. Import it in `src/config/research/index.ts`, add it to the `companies` list, and set `enabled: true` once the team has reviewed it. Its page is `/for/<slug>`. `tim-hortons.ts` is a complete real example (33 sourced facts) and `northpeak.ts` a fictional one.
-
-**To fill in `[DEMO BRAND]` (website generator):** open `src/config/demo.ts` and find the `demoBrand` block. Replace the placeholders, set `matchDomains` to a word from the brand's site (e.g. `["brandname"]`), and set `enabled: true`. Then typing that brand's website in demo mode shows your playbook.
+**To add a target company:** research it using `docs/research/RESEARCH_TEMPLATE.md`, then copy `src/config/research/_template.ts` to a new file (e.g. `brandname.ts`) and fill in every field from public, sourced information. Import it in `src/config/research/index.ts`, add it to the `companies` list, and set `enabled: true` once the team has reviewed it. Its page is `/for/<slug>`. `tim-hortons.ts` and `garmin.ts` are complete real examples.
 
 **Tool name:** change `toolName` at the top of `src/config/content.ts` (currently "Participation Playbook", replacing the `[TOOL NAME]` placeholder).
 
@@ -82,7 +80,7 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 | `/for/[slug]` | **The personal link sent to a target company's marketing lead.** It shows what we noticed, asks what they're after, and answers with AI ideas. Each open is recorded. An answer adds `?r=<id>` so the result can be reopened. |
 | `/engine` | **The Envision Engine, the landing page for the LinkedIn ads.** No prior research: the visitor enters their website and what they're after. The engine reads the site live, splits it into passages, retrieves the ones that match their answer, and Claude writes three ideas citing them. Already-researched companies (e.g. timhortons.ca) use the deeper research instead. Add `?utm_source=linkedin&utm_campaign=<name>` to ad links and the admin page tags each lead with its source. |
 | `/how-it-works` | Explains the research and RAG pipeline, with live knowledge-base stats |
-| `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, call requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
+| `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, call requested and lead score (Cold / Warm / Hot).  |
 | `/studio` | Website generator: type any website and get a playbook (`/p/[id]`) |
 | `/kiosk` | Big-screen version of the generator for the pop-up event. Resets after 90s of no interaction. |
 

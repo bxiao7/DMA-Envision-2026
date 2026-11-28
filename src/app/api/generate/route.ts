@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ id: rec.id, source: rec.source });
   }
 
-  // Pre-written brands (e.g. the fictional Northpeak) are served directly, even in live mode
+  // Pre-written brands (researched companies) are served directly, even in live mode
   const lower = input.toLowerCase();
   if (demoPlaybooks.some((p) => p.enabled && p.matchDomains.some((d) => d && lower.includes(d.toLowerCase())))) {
     await sleep(DEMO_DELAY_MS);

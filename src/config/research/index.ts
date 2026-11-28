@@ -7,12 +7,12 @@
  * ─────────────────────────────────────────────────────────────
  */
 import type { CompanyResearch } from "./types";
-import { northpeak } from "./northpeak";
 import { timHortons } from "./tim-hortons";
+import { garmin } from "./garmin";
 
 export const companies: CompanyResearch[] = [
   timHortons,
-  northpeak,
+  garmin,
   // brandname,
 ];
 

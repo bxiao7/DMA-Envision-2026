@@ -18,7 +18,7 @@ export const content = {
     subhead:
       "Drop in a company website. We read what's public and draft a short playbook of participation ideas, made for that brand.",
     inputLabel: "Company website",
-    inputPlaceholder: "northpeakoutfitters.com",
+    inputPlaceholder: "yourbrand.com",
     button: "Generate playbook",
     buttonBusy: "Generating…",
     loadingSteps: [

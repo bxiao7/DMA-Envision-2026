@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { companies, type CompanyResearch, type ResearchFact } from "@/config/research";
-import { northpeak } from "@/config/research/northpeak";
 import { DEMO_DELAY_MS, DEMO_MODE, LIVE_TIMEOUT_MS } from "@/lib/config";
 import { generateSuggestion } from "@/lib/generate";
 import { chunkPages, retrieveFromFacts } from "@/lib/retrieve";
@@ -90,7 +89,8 @@ export async function POST(req: Request) {
     });
   };
 
-  const sample = (source: "demo" | "fallback", research: CompanyResearch = northpeak) =>
+  const defaultSample = companies.find((c) => c.enabled) as CompanyResearch;
+  const sample = (source: "demo" | "fallback", research: CompanyResearch = defaultSample) =>
     save({
       source,
       companyName: research.company,
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
 
   if (DEMO_MODE) {
     await sleep(DEMO_DELAY_MS);
-    return sample("demo", known ?? northpeak);
+    return sample("demo", known ?? defaultSample);
   }
 
   const ctrl = new AbortController();
