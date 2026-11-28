@@ -1,6 +1,6 @@
 # Envision · Participation Playbook
 
-A demo prototype for the DMA Envision 2026 case. Envision researches each target company ahead of time and sends its marketing lead a personal link. On that page the CMO or VP Marketing sees what Envision noticed about their brand, with sources, and says what they're missing or looking for. Claude then combines the research with their answer and writes an Envision-style response: the opportunity, three participation ideas and a mock social post. The page ends with an invitation to a free two-week sprint. Every open, answer and sprint request shows up in the admin pipeline.
+A demo prototype for the DMA Envision 2026 case. Envision researches each target company ahead of time and sends its marketing lead a personal link. On that page the CMO or VP Marketing sees what Envision noticed about their brand, with sources, and says what they're missing or looking for. Claude then combines the research with their answer and writes an Envision-style response: the opportunity, three participation ideas and a mock social post. The page ends with an invitation to book a 30-minute call with Envision's strategy team. Every open, answer and call request shows up in the admin pipeline.
 
 A second tool, the **website generator** at `/studio` (also used by `/kiosk`), builds a playbook live from any company's public website.
 
@@ -81,7 +81,7 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 | `/` | Index of prepared company pages (Envision's internal view) |
 | `/for/[slug]` | **The personal link sent to a target company's marketing lead.** It shows what we noticed, asks what they're after, and answers with AI ideas. Each open is recorded. An answer adds `?r=<id>` so the result can be reopened. |
 | `/how-it-works` | Explains the research and RAG pipeline, with live knowledge-base stats |
-| `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, sprint requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
+| `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, call requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
 | `/studio` | Website generator: type any website and get a playbook (`/p/[id]`) |
 | `/kiosk` | Big-screen version of the generator for the pop-up event. Resets after 90s of no interaction. |
 
@@ -100,7 +100,7 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 - **Scraper** (`src/lib/scrape.ts`): fetches the homepage plus up to 3 same-domain pages that look like about/news/press/blog. It checks `robots.txt`, uses an 8s timeout per page, strips nav/footer/scripts, and caps text at ~15k characters. It never scrapes LinkedIn or social platforms.
 - **Generation** (`src/lib/generate.ts`): sends the scraped text and source URLs to Claude, through the API or the local Claude Code CLI, with the system prompt and requires strict JSON. The JSON is validated with zod and retried once if malformed. Source links are forced to pages that were actually read.
 - **Storage** (`src/lib/store.ts`): playbooks, views, answers and leads live in `data/db.json`. Delete that file to reset.
-- **API routes**: `POST /api/suggest` (personalized answer from research plus need, falling back to the company's pre-written suggestion), `POST /api/generate` (website generator), `POST /api/view`, `POST /api/lead` (sprint requests and brand nominations).
+- **API routes**: `POST /api/suggest` (personalized answer from research plus need, falling back to the company's pre-written suggestion), `POST /api/generate` (website generator), `POST /api/view`, `POST /api/lead` (call requests and brand nominations).
 - In demo mode, `/for/<slug>` answers with the company's pre-written `fallback` suggestion after the fake loading sequence.
 
 ## Before the demo: checklist

@@ -15,7 +15,7 @@ export const timHortons: CompanyResearch = {
 
   headline: "Canada already has its Tims rituals. Let's invite the next generation to start theirs.",
   intro:
-    "We've read your newsroom, Q3 earnings call and trade coverage, from matcha's afternoon crowd to Team Canada and 40 years of Roll Up To Win. Tell us what you're working on and we'll show you where Envision would start.",
+    "We've read your newsroom, coverage of your Q3 earnings call and the trade press, from matcha's afternoon crowd to Team Canada and 40 years of Roll Up To Win. Tell us what you're working on and we'll show you where Envision would start.",
   researchedOn: "Nov 2026",
 
   noticed: [

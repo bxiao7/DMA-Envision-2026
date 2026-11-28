@@ -111,7 +111,7 @@ export default function AdminPage() {
     { label: "Pages sent", value: rows.length },
     { label: "Opened", value: `${rows.length ? Math.round((opened / rows.length) * 100) : 0}%` },
     { label: "Told us their need", value: told },
-    { label: "Sprints requested", value: hot },
+    { label: "Calls requested", value: hot },
   ];
 
   const companyName = (l: { playbookId?: string; slug?: string }) =>
@@ -188,7 +188,7 @@ export default function AdminPage() {
           </table>
         </div>
         <p className="mt-4 text-sm text-muted">
-          Cold: sent, not opened · Warm: opened or told us their need · Hot: sprint requested
+          Cold: sent, not opened · Warm: opened or told us their need · Hot: call requested
           {SHOW_SEED_ROWS && <> · {t.seedNote}</>}
         </p>
 
@@ -215,7 +215,7 @@ export default function AdminPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             {sprintLeads.length > 0 && (
               <section className="rounded-3xl bg-white p-6 ring-1 ring-line">
-                <h2 className="font-display text-2xl font-bold">Sprint requests</h2>
+                <h2 className="font-display text-2xl font-bold">Call requests</h2>
                 <ul className="mt-4 divide-y divide-line">
                   {sprintLeads.map((l) => (
                     <li key={l.id} className="py-3">

@@ -28,7 +28,7 @@
 ## Agency situation
 
 - **Gut** was renewed as creative agency of record for English Canada in September 2026 after a three-agency review ([Strategy](https://strategyonline.ca/2026/09/24/tim-hortons-gut-renewal/)). Gut made GOATRs, the retro cups OOH and The Last Timbit.
-- **Implication:** position Envision as a complementary participation specialist offering a two-week sprint on one idea, not as a replacement for the agency of record. Never criticize existing work.
+- **Implication:** position Envision as a complementary participation specialist starting with a short call about one idea, not as a replacement for the agency of record. Never criticize existing work.
 
 ## What the research covers, by quick pick
 

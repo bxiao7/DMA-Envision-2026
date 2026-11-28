@@ -74,9 +74,9 @@ export const content = {
     firstLookNote: "Mock-up for illustration. Built in minutes, not a final creative.",
     nextStep: {
       headline: "Like where one of these is going?",
-      body: "Let's build it together. Our team will run a free two-week sprint with yours: we'll pick one idea, shape it, and test it with real people before you commit a dollar of media.",
-      bullets: ["Two weeks, no cost", "One concept, sharpened and tested", "Your team in the room the whole time"],
-      bookButton: "Book your sprint",
+      body: "Let's talk it through. Book a 30-minute call with our strategy team and we'll walk you through how one of these ideas could come to life for your brand.",
+      bullets: ["30 minutes", "With our strategy team", "No obligation"],
+      bookButton: "Book a call",
       forwardButton: "Forward to your team",
       forwardCopied: "Link copied",
     },
@@ -100,8 +100,9 @@ export const content = {
     /** Used when a company file has no intro of its own. */
     defaultIntro:
       "We've read your newsroom, earnings calls and trade press, so there's nothing to brief us on. Tell us what you're working on and we'll show you where Envision would start.",
-    proofFacts: "facts gathered",
-    proofSources: "public sources",
+    proofSourcesTitle: "Sources we read",
+    /** "+{n} more" after the named sources */
+    proofMore: "+{n} more",
     proofDate: "Researched",
     coversLabel: "Covers",
     /** Friendly names for research sections, shown as "Covers" chips. */
@@ -150,9 +151,9 @@ export const content = {
     resultIntro: "Here's where we'd start.",
     nextStep: {
       headline: "Want to build this together?",
-      body: "Our team will run a free two-week sprint with yours: we'll take one of these ideas, shape it around your goals, and test it with real people before you commit a dollar of media.",
-      bullets: ["Two weeks, no cost", "One idea, sharpened and tested", "Your team in the room the whole time"],
-      bookButton: "Work with Envision",
+      body: "Book a 30-minute call with our strategy team. We'll walk you through how one of these ideas could work for your brand and what it would take to bring it to life.",
+      bullets: ["30 minutes", "With our strategy team", "No obligation"],
+      bookButton: "Book a call",
     },
     footer: "Built only from public information and what you shared here; we haven't seen your internal data.",
   },
@@ -204,7 +205,7 @@ export const content = {
       },
       {
         title: "Pipeline",
-        body: "Every open, answer and sprint request is logged, so Envision sees exactly what each marketer said they need and who's ready to talk.",
+        body: "Every open, answer and call request is logged, so Envision sees exactly what each marketer said they need and who's ready to talk.",
         detail: "Cold → Warm → Hot",
       },
     ],
@@ -214,9 +215,9 @@ export const content = {
     tryLink: "See it on a live page",
   },
 
-  // ── Sprint form (modal) ─────────────────────────────────────
+  // ── Call booking form (modal) ─────────────────────────────────────
   sprintForm: {
-    title: "Book your free sprint",
+    title: "Book a 30-minute call",
     intro: "Tell us who you are and which idea caught your eye. We'll be in touch within one business day.",
     nameLabel: "Name",
     roleLabel: "Role",
@@ -224,7 +225,7 @@ export const content = {
     emailLabel: "Work email",
     conceptLabel: "Which idea interests you most?",
     conceptOther: "Not sure yet, let's talk",
-    submit: "Request my sprint",
+    submit: "Request a call",
     submitting: "Sending…",
     cancel: "Cancel",
     errorRequired: "Please fill in your name, role and work email.",
@@ -232,7 +233,7 @@ export const content = {
     errorGeneric: "That didn't go through. Please try again.",
     confirmTitle: "You're on the list.",
     confirmBody:
-      "Thanks. Someone from Envision's team will reach out within one business day to set up your two-week sprint.",
+      "Thanks. Someone from Envision's strategy team will reach out within one business day to find a time.",
     confirmClose: "Back to the playbook",
   },
 
@@ -256,10 +257,10 @@ export const content = {
       created: "Created",
       opened: "Opened",
       views: "Views",
-      sprint: "Sprint requested",
+      sprint: "Call requested",
       score: "Lead score",
     },
-    scoreHelp: "Cold: sent, not opened · Warm: opened · Hot: sprint requested",
+    scoreHelp: "Cold: sent, not opened · Warm: opened · Hot: call requested",
     seedNote: "Rows marked “sample” are seeded demo data.",
     nominationsTitle: "Nominated brands",
   },
