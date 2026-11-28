@@ -80,6 +80,7 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 |---|---|
 | `/` | Index of prepared company pages (Envision's internal view) |
 | `/for/[slug]` | **The personal link sent to a target company's marketing lead.** It shows what we noticed, asks what they're after, and answers with AI ideas. Each open is recorded. An answer adds `?r=<id>` so the result can be reopened. |
+| `/engine` | **The Envision Engine, the landing page for the LinkedIn ads.** No prior research: the visitor enters their website and what they're after. The engine reads the site live, splits it into passages, retrieves the ones that match their answer, and Claude writes three ideas citing them. Already-researched companies (e.g. timhortons.ca) use the deeper research instead. Add `?utm_source=linkedin&utm_campaign=<name>` to ad links and the admin page tags each lead with its source. |
 | `/how-it-works` | Explains the research and RAG pipeline, with live knowledge-base stats |
 | `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, call requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
 | `/studio` | Website generator: type any website and get a playbook (`/p/[id]`) |
@@ -94,6 +95,10 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 3. **Retrieve** (`src/lib/retrieve.ts`): the visitor's quick picks and words are expanded with related terms (`src/config/retrieval.ts`). Every fact is ranked with **BM25**, and the top 8 are kept, plus the most relevant recent trigger events and stated goals.
 4. **Generate** (`src/lib/generate.ts`, prompt in `src/config/prompt.ts`): Claude gets Envision's principles and **only the retrieved facts**. It returns JSON validated with zod, including `factIds`, the facts it relied on. Malformed output is retried once.
 5. **Guardrails:** cited ids not in the retrieved set are dropped. The page lists the cited facts with source links ("What this is built on"). If the AI fails or takes more than 45s, the company's pre-written `fallback` is shown.
+
+### The Engine (`/engine`, `src/app/api/engine/route.ts`)
+
+The same pipeline, without prior research. The visitor's website is read live (`scrapeCompanyWithMeta`), split into ~400-character passages (`chunkPages`) and ranked with BM25 against their answer (top 10). Claude then writes from those passages only. If the site can't be read, they get a friendly message. If the AI fails or times out, a clearly labelled sample is shown.
 
 ### Website generator and shared pieces
 

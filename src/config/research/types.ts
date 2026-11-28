@@ -10,7 +10,9 @@ export type ResearchSection =
   | "marketing"
   | "community"
   | "partnerships"
-  | "goals";
+  | "goals"
+  /** Text read live from the company's own website (used by the Engine). */
+  | "website";
 
 /** One public, sourced fact. The backend retrieves the most relevant facts for each visitor's answer. */
 export interface ResearchFact {

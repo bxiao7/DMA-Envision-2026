@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCompany } from "@/config/research";
-import { getPlaybook, saveLead } from "@/lib/store";
+import { getPlaybook, getResponse, saveLead } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const slug = s(b.slug, 60) || undefined;
     const responseId = s(b.responseId, 40) || undefined;
     const type = b.type === "nomination" ? "nomination" : "sprint";
-    const known = (playbookId && getPlaybook(playbookId)) || (slug && getCompany(slug));
+    const known = (playbookId && getPlaybook(playbookId)) || (slug && getCompany(slug)) || (responseId && getResponse(responseId));
     if (!known) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
     if (type === "sprint") {

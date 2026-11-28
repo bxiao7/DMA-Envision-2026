@@ -115,9 +115,10 @@ function isAllowed(path: string, rules: RobotRule[]): boolean {
   return best ? best.allow : true;
 }
 
-function extract(html: string): { text: string; title: string; links: { href: string; label: string }[] } {
+function extract(html: string): { text: string; title: string; siteName: string; links: { href: string; label: string }[] } {
   const $ = cheerio.load(html);
   const title = $("title").first().text().trim();
+  const siteName = ($('meta[property="og:site_name"]').attr("content") ?? "").trim();
   const metaDesc = $('meta[name="description"]').attr("content")?.trim() ?? "";
   const links = $("a[href]")
     .map((_, el) => ({ href: $(el).attr("href") ?? "", label: $(el).text().trim() }))
@@ -136,7 +137,7 @@ function extract(html: string): { text: string; title: string; links: { href: st
   if (text.length < 200) text = root.text().replace(/\s+/g, " ").trim();
   if (metaDesc) text = `${metaDesc}\n${text}`;
   if (title) text = `${title}\n${text}`;
-  return { text: text.slice(0, PER_PAGE_CHARS), title, links };
+  return { text: text.slice(0, PER_PAGE_CHARS), title, siteName, links };
 }
 
 export interface ScrapedPage {
@@ -146,6 +147,20 @@ export interface ScrapedPage {
 
 /** Fetch the homepage + up to 3 useful same-domain pages. Throws ScrapeError. */
 export async function scrapeCompany(input: string): Promise<ScrapedPage[]> {
+  return (await scrapeCompanyWithMeta(input)).pages;
+}
+
+/** Best guess at a brand's display name from og:site_name, the <title>, or the domain. */
+function guessName(siteName: string, title: string, host: string): string {
+  if (siteName && siteName.length <= 40) return siteName;
+  const parts = title.split(/\s[|\-–—:·]\s/).map((p) => p.trim()).filter(Boolean);
+  const short = parts.filter((p) => p.length >= 2 && p.length <= 30).sort((a, b) => a.length - b.length)[0];
+  if (short) return short;
+  const base = host.replace(/^www\./, "").split(".")[0];
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}
+
+export async function scrapeCompanyWithMeta(input: string): Promise<{ pages: ScrapedPage[]; companyName: string; host: string }> {
   const start = normaliseUrl(input);
   const disallowed = await loadDisallowed(start.origin);
 
@@ -158,6 +173,7 @@ export async function scrapeCompany(input: string): Promise<ScrapedPage[]> {
   const finalHome = new URL(home.finalUrl);
   const siteHost = bareHost(finalHome.hostname);
   const homeExtract = extract(home.body);
+  const companyName = guessName(homeExtract.siteName, homeExtract.title, finalHome.hostname);
   const pages: ScrapedPage[] = [{ url: finalHome.toString(), text: homeExtract.text }];
 
   // Pick candidate pages from homepage links
@@ -220,5 +236,5 @@ export async function scrapeCompany(input: string): Promise<ScrapedPage[]> {
 
   const total = capped.reduce((n, p) => n + p.text.length, 0);
   if (total < MIN_TOTAL_CHARS) throw new ScrapeError("thin");
-  return capped;
+  return { pages: capped, companyName, host: finalHome.hostname };
 }

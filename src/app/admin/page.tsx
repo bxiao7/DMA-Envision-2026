@@ -15,7 +15,9 @@ interface Row {
   key: string;
   company: string;
   website: string;
-  kind: "research" | "generator" | "sample";
+  kind: "research" | "engine" | "generator" | "sample";
+  /** Optional extra label, e.g. the utm_source for Engine leads. */
+  tag?: string;
   created: Date | null;
   views: number;
   need: string;
@@ -38,6 +40,7 @@ const SCORE_STYLE: Record<Score, string> = {
 
 const KIND_LABEL: Record<Row["kind"], string> = {
   research: "research page",
+  engine: "engine",
   generator: "generator",
   sample: "sample",
 };
@@ -75,6 +78,21 @@ export default function AdminPage() {
       };
     });
 
+  const engineRows: Row[] = db.responses
+    .filter((r) => r.slug.startsWith("engine:"))
+    .map((r) => ({
+      key: `engine-${r.id}`,
+      company: r.companyName || host(r.website ?? r.slug.slice(7)),
+      website: host(r.website ?? r.slug.slice(7)),
+      kind: "engine" as const,
+      tag: r.channel,
+      created: new Date(r.createdAt),
+      views: 1,
+      need: [...r.needs, r.message.trim()].filter(Boolean).join(" · "),
+      sprint: db.leads.some((l) => l.responseId === r.id && l.type === "sprint"),
+      href: `/engine?r=${r.id}`,
+    }));
+
   const generatorRows: Row[] = db.playbooks.map((p) => ({
     key: p.id,
     company: p.data.company,
@@ -100,7 +118,7 @@ export default function AdminPage() {
       }))
     : [];
 
-  const rows = [...researchRows, ...generatorRows, ...seeded].sort(
+  const rows = [...researchRows, ...engineRows, ...generatorRows, ...seeded].sort(
     (a, b) => (b.created?.getTime() ?? Infinity) - (a.created?.getTime() ?? Infinity),
   );
 
@@ -114,7 +132,8 @@ export default function AdminPage() {
     { label: "Calls requested", value: hot },
   ];
 
-  const companyName = (l: { playbookId?: string; slug?: string }) =>
+  const companyName = (l: { playbookId?: string; slug?: string; responseId?: string }) =>
+    (!l.slug && !l.playbookId && l.responseId && db.responses.find((r) => r.id === l.responseId)?.companyName) ||
     (l.slug && companies.find((c) => c.slug === l.slug)?.company) ||
     (l.playbookId && db.playbooks.find((p) => p.id === l.playbookId)?.data.company) ||
     "—";
@@ -169,6 +188,7 @@ export default function AdminPage() {
                         )}
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${r.kind === "research" ? "bg-ink text-paper ring-ink" : "bg-paper text-muted ring-line"}`}>
                           {KIND_LABEL[r.kind]}
+                          {r.tag ? ` · ${r.tag}` : ""}
                         </span>
                       </div>
                       <p className="text-sm text-muted">{r.website}</p>
@@ -198,8 +218,11 @@ export default function AdminPage() {
             <ul className="mt-4 divide-y divide-line">
               {responses.map((r) => (
                 <li key={r.id} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
-                  <Link href={`/for/${r.slug}?r=${r.id}`} className="w-48 shrink-0 font-display font-semibold underline-offset-4 hover:underline">
-                    {companyName({ slug: r.slug })}
+                  <Link
+                    href={r.slug.startsWith("engine:") ? `/engine?r=${r.id}` : `/for/${r.slug}?r=${r.id}`}
+                    className="w-48 shrink-0 font-display font-semibold underline-offset-4 hover:underline"
+                  >
+                    {r.slug.startsWith("engine:") ? `${r.companyName || r.slug.slice(7)} (engine${r.channel ? ` · ${r.channel}` : ""})` : companyName({ slug: r.slug })}
                   </Link>
                   <p className="flex-1 text-base text-ink">
                     {[...r.needs, r.message.trim() ? `“${r.message.trim()}”` : ""].filter(Boolean).join(" · ")}

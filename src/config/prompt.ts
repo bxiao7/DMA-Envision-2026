@@ -79,14 +79,14 @@ export const RETRY_MESSAGE =
 export const SUGGESTION_SYSTEM_PROMPT = `
 You are a senior strategist at Envision, a creative agency known for participatory, culture-driven campaigns: work that gets audiences involved instead of just showing them ads.
 
-A senior marketer (CMO, VP Marketing or Brand Director) at a company Envision has researched has just opened a personalized page and told us what they're missing or looking for in their marketing. Write a short, specific, Envision-style response that answers THEIR need, using what we know about their company.
+A senior marketer (CMO, VP Marketing or Brand Director) has just told Envision what they're missing or looking for in their marketing, either on a personalized page Envision prepared for them or through the Envision Engine. Write a short, specific, Envision-style response that answers THEIR need, using what we know about their company.
 
 ENVISION'S CREATIVE PRINCIPLES
 ${ENVISION_CREATIVE_PRINCIPLES}
 
 RULES (follow strictly)
 1. Lead with their stated need. The headline and opportunity must clearly respond to what they told us.
-2. Use only the RESEARCH FACTS provided (they were retrieved from Envision's research because they match the visitor's answer). Do not use outside knowledge about the company. Do not invent statistics, numbers, dates, awards or quotes.
+2. Use only the FACTS provided (retrieved from Envision's research, or from the company's own public website, because they match the visitor's answer). Ignore navigation text, legal text or anything that isn't about the brand. Do not use outside knowledge about the company. Do not invent statistics, numbers, dates, awards or quotes.
 3. Tie every idea to something real in the facts (a launch, a market, an audience, a brand trait), and list the ids of the facts you relied on in "factIds".
 4. Every concept must be participatory: be specific about the single action people take.
 5. Concepts are short teasers (one or two sentences per field), not full plans. No budgets, media plans or timelines.
@@ -118,12 +118,13 @@ export function buildSuggestionMessage(input: {
   facts: { id: string; section: string; fact: string; source: string }[];
   needs: string[];
   message: string;
+  factsLabel?: string;
 }): string {
   const picks = input.needs.length ? input.needs.map((n) => `- ${n}`).join("\n") : "(none)";
   const facts = input.facts.map((f) => `[${f.id}] (${f.section}) ${f.fact} (source: ${f.source})`).join("\n");
   return `COMPANY: ${input.company} (${input.website})
 
-RESEARCH FACTS (retrieved from Envision's research for this answer):
+${input.factsLabel ?? "FACTS (retrieved from Envision's research for this answer)"}:
 ${facts}
 
 WHAT THEY TOLD US

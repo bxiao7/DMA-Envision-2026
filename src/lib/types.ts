@@ -109,4 +109,10 @@ export interface ResponseRecord {
   suggestion: Suggestion;
   /** Ids of the facts retrieval selected for this answer. */
   retrieved?: string[];
+  /** Engine only: the website they entered, the brand name we detected, where they came from (utm_source) and the facts we used. */
+  website?: string;
+  companyName?: string;
+  channel?: string;
+  campaign?: string;
+  facts?: { id: string; section: string; fact: string; source: string }[];
 }

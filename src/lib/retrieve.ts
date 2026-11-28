@@ -49,7 +49,18 @@ export interface RetrievalResult {
 }
 
 export function retrieveFacts(company: CompanyResearch, needs: string[], message: string): RetrievalResult {
-  const facts = company.facts ?? [];
+  return retrieveFromFacts(company.facts ?? [], needs, message);
+}
+
+/** Same ranking over any fact list (e.g. chunks of a website read live by the Engine). */
+export function retrieveFromFacts(
+  facts: ResearchFact[],
+  needs: string[],
+  message: string,
+  opts: { topK?: number; alwaysInclude?: { section: string; max: number }[] } = {},
+): RetrievalResult {
+  const topK = opts.topK ?? TOP_K;
+  const alwaysInclude = opts.alwaysInclude ?? ALWAYS_INCLUDE;
   const query = expandQuery([...needs, message].join(" "));
   const qTerms = Array.from(new Set(tokenize(query)));
 
@@ -78,10 +89,10 @@ export function retrieveFacts(company: CompanyResearch, needs: string[], message
   });
 
   const ranked = [...scored].sort((a, b2) => b2.score - a.score);
-  const picked = ranked.filter((f) => f.score > 0).slice(0, TOP_K);
+  const picked = ranked.filter((f) => f.score > 0).slice(0, topK);
 
   // Always-on context facts
-  for (const rule of ALWAYS_INCLUDE) {
+  for (const rule of alwaysInclude) {
     const have = picked.filter((f) => f.section === rule.section).length;
     const extra = ranked.filter((f) => f.section === rule.section && !picked.includes(f)).slice(0, Math.max(0, rule.max - have));
     picked.push(...extra.map((f) => ({ ...f, pinned: true })));
@@ -90,10 +101,31 @@ export function retrieveFacts(company: CompanyResearch, needs: string[], message
   // If the answer matched nothing (e.g. empty), fall back to the first facts
   if (picked.length < 4) {
     for (const f of scored) {
-      if (picked.length >= TOP_K) break;
+      if (picked.length >= topK) break;
       if (!picked.some((p) => p.id === f.id)) picked.push({ ...f, pinned: true });
     }
   }
 
   return { facts: picked, totalFacts: facts.length, queryTerms: qTerms };
+}
+
+/** Split scraped pages into small, citable chunks ("facts") so retrieval can rank them. */
+export function chunkPages(pages: { url: string; text: string }[], maxChunks = 60): ResearchFact[] {
+  const out: ResearchFact[] = [];
+  for (const page of pages) {
+    const blocks = page.text.split("\n").map((b) => b.trim()).filter((b) => b.length >= 40);
+    let buf = "";
+    const flush = () => {
+      if (buf.length >= 60) out.push({ id: `w${out.length + 1}`, section: "website", fact: buf.slice(0, 420), source: page.url });
+      buf = "";
+    };
+    for (const b of blocks) {
+      if ((buf + " " + b).length > 380) flush();
+      buf = buf ? `${buf} ${b}` : b;
+      if (out.length >= maxChunks) break;
+    }
+    flush();
+    if (out.length >= maxChunks) break;
+  }
+  return out.slice(0, maxChunks);
 }

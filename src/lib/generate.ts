@@ -59,11 +59,12 @@ export async function generatePlaybook(pages: ScrapedPage[], signal?: AbortSigna
 // ── Personalized suggestion from research + the visitor's need (/for/[slug]) ─
 
 export async function generateSuggestion(
-  research: CompanyResearch,
+  research: Pick<CompanyResearch, "company" | "website">,
   facts: ResearchFact[],
   needs: string[],
   message: string,
   signal?: AbortSignal,
+  factsLabel?: string,
 ): Promise<Suggestion> {
   const user = buildSuggestionMessage({
     company: research.company,
@@ -71,6 +72,7 @@ export async function generateSuggestion(
     facts,
     needs,
     message,
+    factsLabel,
   });
   const allowed = new Set(facts.map((f) => f.id));
   return generateStructured(

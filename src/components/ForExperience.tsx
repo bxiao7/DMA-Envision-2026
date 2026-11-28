@@ -16,6 +16,10 @@ interface Result {
   message: string;
   suggestion: Suggestion;
   retrieved: string[];
+  source?: string;
+  website?: string;
+  companyName?: string;
+  facts?: PublicFact[];
 }
 
 export interface PublicFact {
@@ -34,7 +38,9 @@ export function ForExperience({
   stepMs,
   initial,
   facts,
+  mode = "research",
 }: {
+  mode?: "research" | "engine";
   slug: string;
   company: string;
   needOptions: string[];
@@ -42,8 +48,13 @@ export function ForExperience({
   initial: Result | null;
   facts: PublicFact[];
 }) {
+  const engine = mode === "engine";
   const t = content.forPage;
+  const e = content.engine;
   const s = t.sections;
+  const askHeading = engine ? { ...s.ask, title: e.askTitle } : s.ask;
+  const steps = engine ? e.loadingSteps : t.loadingSteps;
+  const [website, setWebsite] = useState(initial?.website ?? "");
   const [needs, setNeeds] = useState<string[]>(initial?.needs ?? []);
   const [message, setMessage] = useState(initial?.message ?? "");
   const [busy, setBusy] = useState(false);
@@ -59,29 +70,52 @@ export function ForExperience({
 
   const toggle = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(ev: React.FormEvent) {
+    ev.preventDefault();
     if (busy) return;
+    if (engine && !website.trim()) return setError(e.errorWebsite);
     if (needs.length === 0 && !message.trim()) return setError(t.errorEmpty);
     setError(null);
     setBusy(true);
     setStep(0);
     if (timer.current) clearInterval(timer.current);
-    timer.current = setInterval(() => setStep((x) => Math.min(x + 1, t.loadingSteps.length - 1)), stepMs);
+    timer.current = setInterval(() => setStep((x) => Math.min(x + 1, steps.length - 1)), stepMs);
 
     const ctrl = new AbortController();
     const hardStop = setTimeout(() => ctrl.abort(), 70000);
     try {
-      const res = await fetch("/api/suggest", {
+      const params = new URLSearchParams(window.location.search);
+      const res = await fetch(engine ? "/api/engine" : "/api/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, needs, message }),
+        body: JSON.stringify(
+          engine
+            ? { url: website, needs, message, utm_source: params.get("utm_source") ?? "", utm_campaign: params.get("utm_campaign") ?? "" }
+            : { slug, needs, message },
+        ),
         signal: ctrl.signal,
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.suggestion) throw new Error();
-      setResult({ id: json.id, needs, message, suggestion: json.suggestion, retrieved: json.retrievedIds ?? [] });
-      window.history.replaceState(null, "", `${window.location.pathname}?r=${json.id}`);
+      if (!res.ok || !json.suggestion) {
+        if (engine && json.error && e.errors[json.error as keyof typeof e.errors]) {
+          setError(e.errors[json.error as keyof typeof e.errors]);
+          return;
+        }
+        throw new Error();
+      }
+      setResult({
+        id: json.id,
+        needs,
+        message,
+        suggestion: json.suggestion,
+        retrieved: json.retrievedIds ?? [],
+        source: json.source,
+        website,
+        companyName: json.companyName,
+        facts: json.facts,
+      });
+      params.set("r", json.id);
+      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     } catch {
       setError(t.errorGeneric);
@@ -95,11 +129,16 @@ export function ForExperience({
   function reset() {
     setResult(null);
     setError(null);
-    window.history.replaceState(null, "", window.location.pathname);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("r");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
   }
 
   const sg = result?.suggestion;
-  const byId = new Map(facts.map((f) => [f.id, f]));
+  const allFacts = result?.facts?.length ? result.facts : facts;
+  const displayCompany = result?.companyName || company;
+  const byId = new Map(allFacts.map((f) => [f.id, f]));
   const citedIds = sg ? (sg.factIds?.length ? sg.factIds : (result?.retrieved ?? []).slice(0, 5)) : [];
   const cited = citedIds.map((id) => byId.get(id)).filter((f): f is PublicFact => Boolean(f));
 
@@ -107,12 +146,13 @@ export function ForExperience({
     <>
       {/* 01 What are you after? */}
       <section className="pb-12 pt-10">
-        <SectionHeading {...s.ask} />
+        <SectionHeading {...askHeading} />
         <div className="rounded-[32px] bg-white p-7 ring-1 ring-line sm:p-10">
           {result ? (
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t.youSaid}</p>
+                {engine && result.website && <p className="mt-2 font-display text-2xl font-bold">{result.companyName || result.website}</p>}
                 {result.needs.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {result.needs.map((n) => (
@@ -128,7 +168,24 @@ export function ForExperience({
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
-              <p className="max-w-3xl text-xl leading-relaxed text-muted">{t.askIntro}</p>
+              <p className="max-w-3xl text-xl leading-relaxed text-muted">{engine ? e.askIntro : t.askIntro}</p>
+              {engine && (
+                <label className="mt-8 block">
+                  <span className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">{e.websiteLabel}</span>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    autoComplete="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={website}
+                    disabled={busy}
+                    onChange={(ev) => setWebsite(ev.target.value)}
+                    placeholder={e.websitePlaceholder}
+                    className="mt-3 w-full rounded-2xl border border-line bg-paper px-5 py-4 font-display text-xl text-ink placeholder:text-[#a9a8a2] focus:border-ink focus:outline-none disabled:opacity-60"
+                  />
+                </label>
+              )}
               <fieldset className="mt-8" disabled={busy}>
                 <legend className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">{t.needLabel}</legend>
                 <div className="mt-3 flex flex-wrap gap-2.5">
@@ -162,11 +219,11 @@ export function ForExperience({
               {error && !busy && <p className="mt-4 font-medium text-accent-dark" role="alert">{error}</p>}
               {busy ? (
                 <div className="mt-8">
-                  <LoadingSteps steps={t.loadingSteps} step={step} />
+                  <LoadingSteps steps={steps} step={step} />
                 </div>
               ) : (
                 <button type="submit" className="mt-8 rounded-full bg-ink px-8 py-4 font-display text-lg font-semibold text-paper transition hover:bg-accent hover:text-ink">
-                  {t.submit}
+                  {engine ? e.submit : t.submit}
                 </button>
               )}
             </form>
@@ -176,6 +233,9 @@ export function ForExperience({
 
       {sg && result && (
         <div ref={resultsRef} key={result.id} className="scroll-mt-6">
+          {result.source === "fallback" && engine && (
+            <div className="rounded-2xl bg-ink px-5 py-3 text-center text-sm text-paper">{e.sampleNote}</div>
+          )}
           {/* 02 Three starting ideas */}
           <section className="py-12">
             <SectionHeading {...s.concepts} />
@@ -210,7 +270,9 @@ export function ForExperience({
                     </svg>
                   </span>
                   <span className="font-medium text-ink">
-                    {t.groundedSummary.replace("{cited}", String(cited.length)).replace("{total}", String(facts.length))}
+                    {(engine && result.source === "ai" && !allFacts.some((f) => f.section !== "website") ? e.groundedSummary : t.groundedSummary)
+                      .replace("{cited}", String(cited.length))
+                      .replace("{total}", String(allFacts.length))}
                   </span>
                   <span className="ml-auto font-semibold text-accent-dark group-open:hidden">{t.groundedShow}</span>
                   <span className="ml-auto hidden font-semibold text-accent-dark group-open:inline">{t.groundedHide}</span>
@@ -243,7 +305,7 @@ export function ForExperience({
                 <p className="mt-2 font-display text-4xl font-bold leading-tight">{sg.mockPost.conceptName}</p>
                 <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{content.playbook.firstLookNote}</p>
               </div>
-              <MockPost post={sg.mockPost} company={company} />
+              <MockPost post={sg.mockPost} company={displayCompany} />
             </div>
           </section>
 
@@ -262,7 +324,7 @@ export function ForExperience({
                   </ul>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-                  <SprintBooking target={{ slug, responseId: result.id }} concepts={sg.concepts.map((c) => c.name)} buttonLabel={t.nextStep.bookButton} />
+                  <SprintBooking target={engine ? { responseId: result.id } : { slug, responseId: result.id }} concepts={sg.concepts.map((c) => c.name)} buttonLabel={t.nextStep.bookButton} />
                   <ForwardButton />
                 </div>
               </div>

@@ -116,6 +116,7 @@ export const content = {
       partnerships: "Partnerships",
       goals: "Stated goals",
       overview: "Company",
+      website: "Your website",
     } as Record<string, string>,
     askIntro: "Pick what fits, or tell us in a sentence. We'll answer with three ideas built on what we already know about you.",
     needLabel: "Pick any that fit",
@@ -213,6 +214,37 @@ export const content = {
     stackTitle: "Built with",
     stack: ["Next.js + TypeScript", "Claude Sonnet 5.5", "BM25 retrieval", "Zod schema validation", "Server-side only API calls"],
     tryLink: "See it on a live page",
+  },
+
+  // ── Envision Engine (/engine) : LinkedIn ad landing page ────
+  engine: {
+    eyebrow: "Envision Engine",
+    headline: "Your brand. An Envision idea. In under a minute.",
+    subhead:
+      "Drop in your website and tell us what you're after. The engine reads your public site and drafts three participation ideas, campaigns people join instead of just watching.",
+    askTitle: "Tell us about your brand",
+    askIntro: "Your website gives us the facts. Your answer tells us where to aim.",
+    websiteLabel: "Company website",
+    websitePlaceholder: "yourbrand.com",
+    submit: "Get my ideas",
+    loadingSteps: [
+      "Reading your public website…",
+      "Breaking it into facts…",
+      "Pulling what matters for your answer…",
+      "Drafting ideas the Envision way…",
+      "Laying out your page…",
+    ],
+    errorWebsite: "Add your company website so the engine has something to read.",
+    errors: {
+      invalid_url: "That doesn't look like a website address. Try something like yourbrand.com.",
+      social: "We read a company's own website, not social profiles. Try your main site.",
+      thin: "We couldn't find enough readable text on that site. Try another page, or add more detail in your own words.",
+      unreachable: "We couldn't reach that website. Check the address and try again.",
+    },
+    groundedSummary: "Built on {cited} passages from your website",
+    sampleNote: "We couldn't finish reading your site live, so here's a sample of what the engine produces.",
+    trust: ["Public information only", "No login needed", "Answers in under a minute"],
+    howLink: "How the engine works",
   },
 
   // ── Call booking form (modal) ─────────────────────────────────────
