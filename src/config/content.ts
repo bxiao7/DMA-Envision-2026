@@ -82,7 +82,7 @@ export const content = {
     },
     footer: "Built only from public information; we haven't seen your internal data.",
     fallbackBanner:
-      "We couldn't finish reading that site in time, so here's a sample playbook to show how it works.",
+      "We couldn't finish this one live, so here's a sample playbook to show how it works.",
   },
 
   // ── Sprint form (modal) ─────────────────────────────────────

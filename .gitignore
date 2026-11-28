@@ -202,3 +202,4 @@ next-env.d.ts
 .env
 data/*.json
 !data/.gitkeep
+!.env.example

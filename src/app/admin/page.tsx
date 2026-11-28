@@ -21,6 +21,11 @@ interface Row {
   href?: string;
 }
 
+/** Server-rendered per request (force-dynamic), so reading the clock here is fine. */
+function requestTime() {
+  return Date.now();
+}
+
 const scoreOf = (r: Row): Score => (r.sprint ? "Hot" : r.views > 0 ? "Warm" : "Cold");
 
 const SCORE_STYLE: Record<Score, string> = {
@@ -36,7 +41,7 @@ function fmtDate(d: Date) {
 export default function AdminPage() {
   const db = getAll();
   const t = content.admin;
-  const now = Date.now();
+  const now = requestTime();
 
   const real: Row[] = db.playbooks.map((p) => ({
     key: p.id,
