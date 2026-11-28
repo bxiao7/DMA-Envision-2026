@@ -14,7 +14,7 @@ import {
   buildUserMessage,
 } from "@/config/prompt";
 import type { ScrapedPage } from "./scrape";
-import type { CompanyResearch } from "@/config/research";
+import type { CompanyResearch, ResearchFact } from "@/config/research";
 
 /** Which backend generates text: the Anthropic API (key) or the local Claude Code CLI (your login). */
 export function activeProvider(): "api" | "claude-cli" {
@@ -60,6 +60,7 @@ export async function generatePlaybook(pages: ScrapedPage[], signal?: AbortSigna
 
 export async function generateSuggestion(
   research: CompanyResearch,
+  facts: ResearchFact[],
   needs: string[],
   message: string,
   signal?: AbortSignal,
@@ -67,16 +68,19 @@ export async function generateSuggestion(
   const user = buildSuggestionMessage({
     company: research.company,
     website: research.website,
-    research: research.research,
+    facts,
     needs,
     message,
   });
+  const allowed = new Set(facts.map((f) => f.id));
   return generateStructured(
     SUGGESTION_SYSTEM_PROMPT,
     user,
     (raw) => {
       const r = SuggestionSchema.safeParse(extractJson(raw));
-      return r.success ? r.data : null;
+      if (!r.success) return null;
+      // Citation guard: only keep fact ids that were actually retrieved.
+      return { ...r.data, factIds: r.data.factIds.filter((id) => allowed.has(id)) };
     },
     signal,
   );

@@ -37,33 +37,24 @@ export const northpeak: CompanyResearch = {
     },
   ],
 
-  research: `
-COMPANY OVERVIEW
-- Northpeak Outfitters is an outdoor apparel brand founded in the mountains of British Columbia, known for durable hiking and running gear. (https://northpeakoutfitters.example/about)
-- Product lines: hiking shells, insulated layers, and the Ridgeline trail-running collection. (https://northpeakoutfitters.example/shop)
-
-TRIGGER EVENTS
-- Ridgeline launches in the US this spring, starting with Colorado, Utah and the Pacific Northwest. (https://northpeakoutfitters.example/news/ridgeline-us-launch)
-- New Head of US Growth hired to lead the expansion. (https://northpeakoutfitters.example/news/us-team)
-
-BRAND AND VOICE
-- Voice: understated, practical, a little wry. Talks about "miles, not marketing". (https://northpeakoutfitters.example/about)
-- Every product is field-tested by the Northpeak Trail Crew, a group of local runners and guides. (https://northpeakoutfitters.example/about)
-
-AUDIENCE
-- Core: experienced trail runners and hikers aged 25–45 who value durability over trends. (https://northpeakoutfitters.example/about)
-- Growing: newer runners moving from road to trail. (https://northpeakoutfitters.example/blog/road-to-trail)
-
-SUSTAINABILITY AND COMMUNITY
-- Free lifetime repair program; repaired gear is resold through Northpeak Second Miles. (https://northpeakoutfitters.example/blog/repair-program)
-- Sponsors local trail clean-up days in Canada. (https://northpeakoutfitters.example/community)
-
-CURRENT MARKETING (PUBLIC)
-- Instagram focuses on product photography and athlete profiles; little user-generated content. (https://northpeakoutfitters.example)
-- Almost no US community presence yet.
-`.trim(),
+  facts: [
+    { id: "o1", section: "overview", fact: "Northpeak Outfitters is an outdoor apparel brand founded in the mountains of British Columbia, known for durable hiking and running gear.", source: "https://northpeakoutfitters.example/about" },
+    { id: "o2", section: "overview", fact: "Product lines include hiking shells, insulated layers and the Ridgeline trail-running collection.", source: "https://northpeakoutfitters.example/shop" },
+    { id: "t1", section: "trigger", fact: "Ridgeline launches in the US this spring, starting with Colorado, Utah and the Pacific Northwest.", source: "https://northpeakoutfitters.example/news/ridgeline-us-launch", tags: ["launch", "new market", "expansion", "us"] },
+    { id: "t2", section: "trigger", fact: "Northpeak hired a new Head of US Growth to lead the expansion.", source: "https://northpeakoutfitters.example/news/us-team", tags: ["leadership"] },
+    { id: "b1", section: "brand", fact: "The brand voice is understated, practical and a little wry; Northpeak talks about \"miles, not marketing\".", source: "https://northpeakoutfitters.example/about", tags: ["voice", "distinctive"] },
+    { id: "b2", section: "brand", fact: "Every product is field-tested by the Northpeak Trail Crew, a group of local runners and guides.", source: "https://northpeakoutfitters.example/about", tags: ["people", "community", "authentic"] },
+    { id: "a1", section: "audience", fact: "Core customers are experienced trail runners and hikers aged 25–45 who value durability over trends.", source: "https://northpeakoutfitters.example/about" },
+    { id: "a2", section: "audience", fact: "A growing segment is newer runners moving from road running to trails.", source: "https://northpeakoutfitters.example/blog/road-to-trail", tags: ["younger", "new audience", "beginners"] },
+    { id: "c1", section: "community", fact: "Northpeak offers free lifetime repairs; repaired gear is resold through Northpeak Second Miles.", source: "https://northpeakoutfitters.example/blog/repair-program", tags: ["sustainability", "reuse"] },
+    { id: "c2", section: "community", fact: "Northpeak sponsors local trail clean-up days in Canada.", source: "https://northpeakoutfitters.example/community", tags: ["local", "volunteer"] },
+    { id: "m1", section: "marketing", fact: "Instagram content focuses on product photography and athlete profiles, with little customer-made content.", source: "https://northpeakoutfitters.example", tags: ["social", "instagram"] },
+    { id: "m2", section: "marketing", fact: "Northpeak has almost no community presence in the US yet.", source: "https://northpeakoutfitters.example/news/ridgeline-us-launch", tags: ["awareness", "us"] },
+    { id: "g1", section: "goals", fact: "The stated goal for the US launch is to become the trail brand runners recommend to each other.", source: "https://northpeakoutfitters.example/news/ridgeline-us-launch", tags: ["word of mouth", "advocacy"] },
+  ],
 
   fallback: {
+    factIds: ["t1", "b2", "c1"],
     headline: "Don't launch Ridgeline to US runners. Launch it with them.",
     opportunity:
       "Northpeak arrives in the US as a stranger. Invite trail communities to name, test and pass on the gear, so Ridgeline shows up with a story they helped write.",

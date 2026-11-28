@@ -8,8 +8,10 @@
  */
 import type { CompanyResearch } from "./types";
 import { northpeak } from "./northpeak";
+import { timHortons } from "./tim-hortons";
 
 export const companies: CompanyResearch[] = [
+  timHortons,
   northpeak,
   // brandname,
 ];
@@ -23,3 +25,4 @@ export function enabledCompanies(): CompanyResearch[] {
 }
 
 export type { CompanyResearch };
+export type { ResearchFact, ResearchSection } from "./types";

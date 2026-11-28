@@ -75,6 +75,8 @@ export interface LeadRecord {
 /** What the AI returns for a personalized page, after the visitor says what they're after. */
 export const SuggestionSchema = z.object({
   headline: z.string().min(1),
+  /** Ids of the research facts the AI says it used. */
+  factIds: z.array(z.string()).optional().default([]),
   opportunity: z.string().min(1),
   concepts: z
     .array(
@@ -105,4 +107,6 @@ export interface ResponseRecord {
   message: string;
   source: "ai" | "fallback" | "demo";
   suggestion: Suggestion;
+  /** Ids of the facts retrieval selected for this answer. */
+  retrieved?: string[];
 }

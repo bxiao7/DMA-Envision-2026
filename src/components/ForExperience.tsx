@@ -14,6 +14,22 @@ interface Result {
   needs: string[];
   message: string;
   suggestion: Suggestion;
+  retrieved: string[];
+}
+
+export interface PublicFact {
+  id: string;
+  section: string;
+  fact: string;
+  source: string;
+}
+
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 export function ForExperience({
@@ -22,12 +38,14 @@ export function ForExperience({
   needOptions,
   stepMs,
   initial,
+  facts,
 }: {
   slug: string;
   company: string;
   needOptions: string[];
   stepMs: number;
   initial: Result | null;
+  facts: PublicFact[];
 }) {
   const t = content.forPage;
   const s = t.sections;
@@ -67,7 +85,7 @@ export function ForExperience({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.suggestion) throw new Error();
-      setResult({ id: json.id, needs, message, suggestion: json.suggestion });
+      setResult({ id: json.id, needs, message, suggestion: json.suggestion, retrieved: json.retrievedIds ?? [] });
       window.history.replaceState(null, "", `${window.location.pathname}?r=${json.id}`);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     } catch {
@@ -86,6 +104,9 @@ export function ForExperience({
   }
 
   const sg = result?.suggestion;
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const citedIds = sg ? (sg.factIds?.length ? sg.factIds : (result?.retrieved ?? []).slice(0, 5)) : [];
+  const cited = citedIds.map((id) => byId.get(id)).filter((f): f is PublicFact => Boolean(f));
 
   return (
     <>
@@ -192,6 +213,38 @@ export function ForExperience({
               ))}
             </div>
           </section>
+
+          {/* Grounding: which research facts this answer was built from */}
+          {cited.length > 0 && (
+            <section className="pb-6">
+              <div className="rounded-3xl border border-line bg-white/60 p-6 sm:p-8">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                  <h3 className="font-display text-xl font-bold">{t.groundedTitle}</h3>
+                  <p className="text-sm text-muted">
+                    {t.groundedStats
+                      .replace("{total}", String(facts.length))
+                      .replace("{retrieved}", String(result.retrieved.length || cited.length))
+                      .replace("{cited}", String(cited.length))}
+                  </p>
+                </div>
+                <ul className="mt-5 grid gap-3 md:grid-cols-2">
+                  {cited.map((f) => (
+                    <li key={f.id} className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+                      <span className="mt-0.5 h-fit shrink-0 rounded-full bg-paper px-2 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-accent-dark ring-1 ring-line">
+                        {f.section}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm leading-relaxed text-ink">{f.fact}</p>
+                        <a href={f.source} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+                          {hostOf(f.source)}
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
 
           {/* 05 A first look */}
           <section className="py-12">

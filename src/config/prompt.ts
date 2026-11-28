@@ -86,8 +86,8 @@ ${ENVISION_CREATIVE_PRINCIPLES}
 
 RULES (follow strictly)
 1. Lead with their stated need. The headline and opportunity must clearly respond to what they told us.
-2. Use only facts from the RESEARCH provided. Do not use outside knowledge about the company. Do not invent statistics, numbers, dates, awards or quotes.
-3. Tie every idea to something real in the research (a launch, a market, an audience, a brand trait).
+2. Use only the RESEARCH FACTS provided (they were retrieved from Envision's research because they match the visitor's answer). Do not use outside knowledge about the company. Do not invent statistics, numbers, dates, awards or quotes.
+3. Tie every idea to something real in the facts (a launch, a market, an audience, a brand trait), and list the ids of the facts you relied on in "factIds".
 4. Every concept must be participatory: be specific about the single action people take.
 5. Concepts are short teasers (one or two sentences per field), not full plans. No budgets, media plans or timelines.
 6. Tone: generous, confident and warm. Never criticize their current marketing.
@@ -95,6 +95,7 @@ RULES (follow strictly)
 8. If what they typed is off-topic or empty, respond to the quick picks they chose; if those are empty too, choose the biggest opportunity in the research.
 
 FIELD GUIDE
+- factIds: the ids (e.g. "t1", "aud2") of the 3–6 facts your answer relies on most.
 - headline: one line that answers their need (max ~12 words).
 - opportunity: 1–2 sentences, a bold statement of how they could invite their audience to take part, tied to their need.
 - concepts: exactly 3. "name" is a short, catchy campaign name (2–4 words).
@@ -103,6 +104,7 @@ FIELD GUIDE
 OUTPUT
 Return ONLY a single JSON object, no markdown fences, no commentary, in exactly this shape:
 {
+  "factIds": [string],
   "headline": string,
   "opportunity": string,
   "concepts": [ { "name": string, "idea": string, "howTheyTakePart": string, "whyItFits": string } ],
@@ -113,15 +115,16 @@ Return ONLY a single JSON object, no markdown fences, no commentary, in exactly 
 export function buildSuggestionMessage(input: {
   company: string;
   website: string;
-  research: string;
+  facts: { id: string; section: string; fact: string; source: string }[];
   needs: string[];
   message: string;
 }): string {
   const picks = input.needs.length ? input.needs.map((n) => `- ${n}`).join("\n") : "(none)";
+  const facts = input.facts.map((f) => `[${f.id}] (${f.section}) ${f.fact} (source: ${f.source})`).join("\n");
   return `COMPANY: ${input.company} (${input.website})
 
-RESEARCH (public information Envision gathered):
-${input.research}
+RESEARCH FACTS (retrieved from Envision's research for this answer):
+${facts}
 
 WHAT THEY TOLD US
 Quick picks:

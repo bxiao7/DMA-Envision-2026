@@ -123,6 +123,10 @@ export const content = {
       "Laying out your page…",
     ],
     youSaid: "You told us",
+    groundedTitle: "What this is built on",
+    /** {total} research notes, {retrieved} retrieved for your answer, {cited} cited */
+    groundedStats: "Matched your answer against {total} research notes · {retrieved} retrieved · {cited} cited",
+    howItWorksLink: "How this page was made",
     tryAgain: "Ask about something else",
     resultIntro: "Here's where we'd start.",
     nextStep: {
@@ -144,6 +148,51 @@ export const content = {
     openLabel: "Open page",
     adminLink: "View pipeline",
     studioLink: "Try the website generator",
+    howLink: "How it works",
+  },
+
+  // ── How it works (/how-it-works) ────────────────────────────
+  howItWorks: {
+    eyebrow: "Under the hood",
+    headline: "Research once. Personalize every answer.",
+    subhead:
+      "Each page runs on a small retrieval-augmented generation (RAG) pipeline: the AI only writes from facts we researched and stored, and it shows its sources.",
+    steps: [
+      {
+        title: "Research",
+        body: "AI-assisted research (Claude with web search), guided by our research template, sweeps public sources: newsrooms, earnings calls and trade press. Our team reviews every fact.",
+        detail: "Public sources only · every fact cited",
+      },
+      {
+        title: "Knowledge base",
+        body: "Each fact is stored in the backend as its own record: a section (trigger event, audience, brand, product…), the sentence, the source URL and search tags.",
+        detail: "Structured, tagged, versioned in code",
+      },
+      {
+        title: "Retrieve",
+        body: "When a marketer tells us what they're after, the backend ranks every fact against their answer with BM25 (the ranking function behind classic search engines) plus query expansion, and keeps the best matches and recent trigger events.",
+        detail: "Top 8 facts + always-on context",
+      },
+      {
+        title: "Generate",
+        body: "Claude writes an Envision-style answer using only the retrieved facts. It returns structured JSON that is validated against a schema and cites the ids of the facts it used.",
+        detail: "Schema-validated · retry on bad output",
+      },
+      {
+        title: "Guardrails",
+        body: "Citations the model wasn't given are dropped. No invented numbers, no criticism, no internal data. If the AI is slow or fails, a pre-written answer appears instead, so the page never breaks.",
+        detail: "Grounded · fail-safe",
+      },
+      {
+        title: "Pipeline",
+        body: "Every open, answer and sprint request is logged, so Envision sees exactly what each marketer said they need and who's ready to talk.",
+        detail: "Cold → Warm → Hot",
+      },
+    ],
+    statsTitle: "Knowledge base right now",
+    stackTitle: "Built with",
+    stack: ["Next.js + TypeScript", "Claude Sonnet 5.5", "BM25 retrieval", "Zod schema validation", "Server-side only API calls"],
+    tryLink: "See it on a live page",
   },
 
   // ── Sprint form (modal) ─────────────────────────────────────

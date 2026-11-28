@@ -1,5 +1,30 @@
 import type { Suggestion } from "@/lib/types";
 
+/** Research sections. See docs/research/RESEARCH_TEMPLATE.md for what goes in each. */
+export type ResearchSection =
+  | "overview"
+  | "trigger"
+  | "audience"
+  | "brand"
+  | "product"
+  | "marketing"
+  | "community"
+  | "partnerships"
+  | "goals";
+
+/** One public, sourced fact. The backend retrieves the most relevant facts for each visitor's answer. */
+export interface ResearchFact {
+  /** Short unique id within the company, e.g. "t1", "aud3". */
+  id: string;
+  section: ResearchSection;
+  /** One specific fact, in a plain sentence. */
+  fact: string;
+  /** Public URL the fact came from. */
+  source: string;
+  /** Optional extra keywords that help retrieval (e.g. ["gen z", "matcha"]). */
+  tags?: string[];
+}
+
 /**
  * One target company's research dossier.
  * Everything here is written ahead of time (by research), then reviewed by the team.
@@ -24,11 +49,11 @@ export interface CompanyResearch {
   noticed: { observation: string; detail: string; sourceUrl: string }[];
 
   /**
-   * The deep research the AI reads (the visitor never sees this directly).
-   * Plain sentences or bullets. Put the source URL after each fact.
-   * Only public information. No invented numbers.
+   * The research knowledge base: one public, sourced fact per entry.
+   * The visitor never sees this list directly. For each answer, the backend
+   * retrieves the most relevant facts and passes only those to the AI.
    */
-  research: string;
+  facts: ResearchFact[];
 
   /** Optional: replace the default "what are you after?" quick picks for this company. */
   needOptions?: string[];

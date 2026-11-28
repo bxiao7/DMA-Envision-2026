@@ -58,13 +58,17 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 
 | What | File |
 |---|---|
-| **Target company research** (one file per company: what we noticed, the deep research the AI reads, a pre-written fallback suggestion) | `src/config/research/` |
+| **Target company research** (one file per company: "What we noticed" cards, the tagged fact knowledge base, a pre-written fallback suggestion) | `src/config/research/` |
+| **What to research for each company** (checklist and sections) | `docs/research/RESEARCH_TEMPLATE.md` |
+| Research briefs with contacts and agency notes (not shown on pages) | `docs/research/<company>.md` |
+| Retrieval settings (how many facts, query expansion) | `src/config/retrieval.ts` |
+| How it works page copy | `content.howItWorks` in `src/config/content.ts` |
 | All on-screen wording (headlines, buttons, quick-pick needs, form labels, errors, footer, kiosk text, tool name) | `src/config/content.ts` |
 | The AI prompts: the personalized-page prompt (`SUGGESTION_SYSTEM_PROMPT`) and the website-generator prompt, sharing the **`[ENVISION'S CREATIVE PRINCIPLES]`** section for your team to write | `src/config/prompt.ts` |
 | Pre-written playbooks for the website generator: **Northpeak Outfitters** (fictional) and the **`[DEMO BRAND]`** slot | `src/config/demo.ts` |
 | Fake rows on the admin dashboard | `src/config/seed.ts` |
 
-**To add a target company:** copy `src/config/research/_template.ts` to a new file (e.g. `brandname.ts`) and fill in every field from public, sourced information. Import it in `src/config/research/index.ts`, add it to the `companies` list, and set `enabled: true` once the team has reviewed it. Its page is `/for/<slug>`. `northpeak.ts` is a complete worked example.
+**To add a target company:** research it using `docs/research/RESEARCH_TEMPLATE.md`, then copy `src/config/research/_template.ts` to a new file (e.g. `brandname.ts`) and fill in every field from public, sourced information. Import it in `src/config/research/index.ts`, add it to the `companies` list, and set `enabled: true` once the team has reviewed it. Its page is `/for/<slug>`. `tim-hortons.ts` is a complete real example (33 sourced facts) and `northpeak.ts` a fictional one.
 
 **To fill in `[DEMO BRAND]` (website generator):** open `src/config/demo.ts` and find the `demoBrand` block. Replace the placeholders, set `matchDomains` to a word from the brand's site (e.g. `["brandname"]`), and set `enabled: true`. Then typing that brand's website in demo mode shows your playbook.
 
@@ -76,11 +80,22 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 |---|---|
 | `/` | Index of prepared company pages (Envision's internal view) |
 | `/for/[slug]` | **The personal link sent to a target company's marketing lead.** It shows what we noticed, asks what they're after, and answers with AI ideas. Each open is recorded. An answer adds `?r=<id>` so the result can be reopened. |
+| `/how-it-works` | Explains the research and RAG pipeline, with live knowledge-base stats |
 | `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, sprint requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
 | `/studio` | Website generator: type any website and get a playbook (`/p/[id]`) |
 | `/kiosk` | Big-screen version of the generator for the pop-up event. Resets after 90s of no interaction. |
 
 ## How it works
+
+### Personalized pages: a small RAG pipeline
+
+1. **Research (offline):** AI-assisted research (Claude with web search), guided by the research template, produces sourced facts. The team reviews them.
+2. **Knowledge base:** each fact is stored as its own record (`id`, `section`, `fact`, `source`, `tags`) in `src/config/research/<company>.ts`.
+3. **Retrieve** (`src/lib/retrieve.ts`): the visitor's quick picks and words are expanded with related terms (`src/config/retrieval.ts`). Every fact is ranked with **BM25**, and the top 8 are kept, plus the most relevant recent trigger events and stated goals.
+4. **Generate** (`src/lib/generate.ts`, prompt in `src/config/prompt.ts`): Claude gets Envision's principles and **only the retrieved facts**. It returns JSON validated with zod, including `factIds`, the facts it relied on. Malformed output is retried once.
+5. **Guardrails:** cited ids not in the retrieved set are dropped. The page lists the cited facts with source links ("What this is built on"). If the AI fails or takes more than 45s, the company's pre-written `fallback` is shown.
+
+### Website generator and shared pieces
 
 - **Scraper** (`src/lib/scrape.ts`): fetches the homepage plus up to 3 same-domain pages that look like about/news/press/blog. It checks `robots.txt`, uses an 8s timeout per page, strips nav/footer/scripts, and caps text at ~15k characters. It never scrapes LinkedIn or social platforms.
 - **Generation** (`src/lib/generate.ts`): sends the scraped text and source URLs to Claude, through the API or the local Claude Code CLI, with the system prompt and requires strict JSON. The JSON is validated with zod and retried once if malformed. Source links are forced to pages that were actually read.

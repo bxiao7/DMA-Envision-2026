@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { content } from "@/config/content";
 import { getCompany } from "@/config/research";
@@ -38,7 +39,7 @@ export default async function ForCompanyPage({ params, searchParams }: Props) {
   const t = content.forPage;
   const existing = r ? getResponse(r) : undefined;
   const initial = existing && existing.slug === c.slug
-    ? { id: existing.id, needs: existing.needs, message: existing.message, suggestion: existing.suggestion }
+    ? { id: existing.id, needs: existing.needs, message: existing.message, suggestion: existing.suggestion, retrieved: existing.retrieved ?? [] }
     : null;
   const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / t.loadingSteps.length) : LIVE_STEP_MS;
   const recipient = [c.recipient?.name, c.recipient?.title].filter(Boolean).join(", ");
@@ -90,13 +91,14 @@ export default async function ForCompanyPage({ params, searchParams }: Props) {
           needOptions={c.needOptions?.length ? c.needOptions : t.needOptions}
           stepMs={stepMs}
           initial={initial}
+          facts={c.facts.map(({ id, section, fact, source }) => ({ id, section, fact, source }))}
         />
       </main>
 
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <p>{t.footer}</p>
-          <p>{content.agencyName}</p>
+          <Link href="/how-it-works" className="hover:text-ink">{t.howItWorksLink}</Link>
         </div>
       </footer>
     </div>

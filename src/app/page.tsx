@@ -14,6 +14,7 @@ export default function Home() {
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
         <Wordmark />
         <nav className="flex items-center gap-6 font-display text-sm font-semibold text-muted">
+          <Link href="/how-it-works" className="hover:text-ink">{h.howLink}</Link>
           <Link href="/admin" className="hover:text-ink">{h.adminLink}</Link>
           <Link href="/studio" className="hover:text-ink">{h.studioLink}</Link>
         </nav>
