@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { DEMO_DELAY_MS, DEMO_MODE, LIVE_TIMEOUT_MS } from "@/lib/config";
-import { fallbackPlaybook, pickDemoPlaybook } from "@/config/demo";
+import { demoPlaybooks, fallbackPlaybook, pickDemoPlaybook } from "@/config/demo";
 import { ScrapeError, normaliseUrl, scrapeCompany } from "@/lib/scrape";
 import { generatePlaybook } from "@/lib/generate";
 import { savePlaybook } from "@/lib/store";
@@ -32,6 +32,14 @@ export async function POST(req: Request) {
 
   // ── DEMO MODE: no network at all ───────────────────────────
   if (DEMO_MODE) {
+    await sleep(DEMO_DELAY_MS);
+    const rec = saveDemo(input, "demo");
+    return NextResponse.json({ id: rec.id, source: rec.source });
+  }
+
+  // Pre-written brands (e.g. the fictional Northpeak) are served directly, even in live mode
+  const lower = input.toLowerCase();
+  if (demoPlaybooks.some((p) => p.enabled && p.matchDomains.some((d) => d && lower.includes(d.toLowerCase())))) {
     await sleep(DEMO_DELAY_MS);
     const rec = saveDemo(input, "demo");
     return NextResponse.json({ id: rec.id, source: rec.source });

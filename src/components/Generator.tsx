@@ -35,7 +35,7 @@ export function Generator({ variant = "page", stepMs }: { variant?: Variant; ste
     timer.current = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), stepMs);
 
     const ctrl = new AbortController();
-    const hardStop = setTimeout(() => ctrl.abort(), 45000);
+    const hardStop = setTimeout(() => ctrl.abort(), 70000);
     try {
       const res = await fetch("/api/generate", {
         method: "POST",

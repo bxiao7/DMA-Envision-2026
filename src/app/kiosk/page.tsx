@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { content } from "@/config/content";
-import { DEMO_DELAY_MS, DEMO_MODE } from "@/lib/config";
+import { DEMO_DELAY_MS, DEMO_MODE, LIVE_STEP_MS } from "@/lib/config";
 import { Generator } from "@/components/Generator";
 import { Wordmark } from "@/components/Wordmark";
 import { TopoPattern } from "@/components/TopoPattern";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: `Kiosk · ${content.toolName}` };
 
 export default function KioskPage() {
   const k = content.kiosk;
-  const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / content.generator.loadingSteps.length) : 3200;
+  const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / content.generator.loadingSteps.length) : LIVE_STEP_MS;
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden">
       <TopoPattern className="pointer-events-none absolute -right-40 -top-40 h-[900px] w-[900px] text-ink/[0.05]" />

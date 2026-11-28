@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { content } from "@/config/content";
-import { DEMO_DELAY_MS, DEMO_MODE } from "@/lib/config";
+import { DEMO_DELAY_MS, DEMO_MODE, LIVE_STEP_MS } from "@/lib/config";
 import { Generator } from "@/components/Generator";
 import { Wordmark } from "@/components/Wordmark";
 import { TopoPattern } from "@/components/TopoPattern";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default function Home() {
   const g = content.generator;
-  const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / g.loadingSteps.length) : 3200;
+  const stepMs = DEMO_MODE ? Math.round(DEMO_DELAY_MS / g.loadingSteps.length) : LIVE_STEP_MS;
   const sections = Object.values(content.playbook.sections);
 
   return (
