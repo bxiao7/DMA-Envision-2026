@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { content } from "@/config/content";
 import { getPlaybook } from "@/lib/store";
 import { Wordmark } from "@/components/Wordmark";
+import { SourceLink } from "@/components/SourceLink";
 import { MockPost } from "@/components/MockPost";
 import { ForwardButton } from "@/components/ForwardButton";
 import { SprintBooking } from "@/components/SprintBooking";
@@ -18,17 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const rec = getPlaybook(id);
   return { title: rec ? `${rec.data.company} · ${content.toolName} by ${content.agencyName}` : content.toolName };
-}
-
-function shortSource(url: string) {
-  try {
-    const u = new URL(url);
-    const path = u.pathname.replace(/\/$/, "");
-    const s = u.hostname.replace(/^www\./, "") + (path || "");
-    return s.length > 42 ? `${s.slice(0, 40)}…` : s;
-  } catch {
-    return url;
-  }
 }
 
 function SectionHeading({ number, title, light = false }: { number: string; title: string; light?: boolean }) {
@@ -79,20 +69,12 @@ export default async function PlaybookPage({ params, searchParams }: Props) {
         {/* 01 What we noticed */}
         <section className="py-12">
           <SectionHeading {...s.noticed} />
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             {d.noticed.map((n, i) => (
               <article key={i} className="rise flex flex-col rounded-3xl bg-white p-7 ring-1 ring-line" style={{ animationDelay: `${i * 80}ms` }}>
                 <h3 className="font-display text-2xl font-bold leading-snug">{n.observation}</h3>
                 <p className="mt-3 flex-1 text-lg leading-relaxed text-muted">{n.detail}</p>
-                <a
-                  href={n.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink ring-1 ring-line hover:ring-ink"
-                >
-                  <span className="uppercase tracking-[0.12em] text-accent-dark">{t.sourceLabel}</span>
-                  <span className="text-muted">{shortSource(n.sourceUrl)}</span>
-                </a>
+                <SourceLink url={n.sourceUrl} />
               </article>
             ))}
           </div>

@@ -8,6 +8,7 @@ import { LoadingSteps } from "./LoadingSteps";
 import { MockPost } from "./MockPost";
 import { SprintBooking } from "./SprintBooking";
 import { ForwardButton } from "./ForwardButton";
+import { sourceHost } from "./SourceLink";
 
 interface Result {
   id: string;
@@ -24,13 +25,7 @@ export interface PublicFact {
   source: string;
 }
 
-function hostOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
+const hostOf = sourceHost;
 
 export function ForExperience({
   slug,
@@ -235,7 +230,7 @@ export function ForExperience({
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm leading-relaxed text-ink">{f.fact}</p>
-                        <a href={f.source} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+                        <a href={f.source} target="_blank" rel="noopener noreferrer" title={f.source} className="mt-1 block max-w-full truncate text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
                           {hostOf(f.source)}
                         </a>
                       </div>
