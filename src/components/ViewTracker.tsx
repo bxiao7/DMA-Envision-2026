@@ -6,8 +6,12 @@ import { useEffect } from "react";
  * Records a view on open. Skips the creator's own first view (arrives with
  * ?from=gen) and then cleans the URL so the shareable link stays tidy.
  */
+const handled = new Set<string>(); // guards against double effects in dev StrictMode
+
 export function ViewTracker({ id }: { id: string }) {
   useEffect(() => {
+    if (handled.has(id)) return;
+    handled.add(id);
     const params = new URLSearchParams(window.location.search);
     if (params.get("from") === "gen") {
       params.delete("from");
