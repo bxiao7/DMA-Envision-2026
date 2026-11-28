@@ -1,6 +1,8 @@
 # Envision · Participation Playbook
 
-A demo prototype for the DMA Envision 2026 case. You enter a company's website. The tool reads the company's **public** site and uses AI to write a short, personalized "participation playbook": what we noticed, the opportunity, three participatory campaign ideas, a mock social post, and an offer for a free two-week sprint. Each playbook gets its own link, so Envision can see who opened it.
+A demo prototype for the DMA Envision 2026 case. Envision researches each target company ahead of time and sends its marketing lead a personal link. On that page the CMO or VP Marketing sees what Envision noticed about their brand, with sources, and says what they're missing or looking for. Claude then combines the research with their answer and writes an Envision-style response: the opportunity, three participation ideas and a mock social post. The page ends with an invitation to a free two-week sprint. Every open, answer and sprint request shows up in the admin pipeline.
+
+A second tool, the **website generator** at `/studio` (also used by `/kiosk`), builds a playbook live from any company's public website.
 
 Built with Next.js (App Router) + TypeScript + Tailwind. Data is stored in a local JSON file. There are no external services and no auth.
 
@@ -56,12 +58,15 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 
 | What | File |
 |---|---|
-| All on-screen wording (headlines, buttons, form labels, errors, footer, kiosk text, tool name) | `src/config/content.ts` |
-| The AI system prompt, including the **`[ENVISION'S CREATIVE PRINCIPLES]`** section for your team to write | `src/config/prompt.ts` |
-| Pre-written demo playbooks: **Northpeak Outfitters** (fictional) and the **`[DEMO BRAND]`** slot | `src/config/demo.ts` |
+| **Target company research** (one file per company: what we noticed, the deep research the AI reads, a pre-written fallback suggestion) | `src/config/research/` |
+| All on-screen wording (headlines, buttons, quick-pick needs, form labels, errors, footer, kiosk text, tool name) | `src/config/content.ts` |
+| The AI prompts: the personalized-page prompt (`SUGGESTION_SYSTEM_PROMPT`) and the website-generator prompt, sharing the **`[ENVISION'S CREATIVE PRINCIPLES]`** section for your team to write | `src/config/prompt.ts` |
+| Pre-written playbooks for the website generator: **Northpeak Outfitters** (fictional) and the **`[DEMO BRAND]`** slot | `src/config/demo.ts` |
 | Fake rows on the admin dashboard | `src/config/seed.ts` |
 
-**To fill in `[DEMO BRAND]`:** open `src/config/demo.ts` and find the `demoBrand` block. Replace the placeholders, set `matchDomains` to a word from the brand's site (e.g. `["brandname"]`), and set `enabled: true`. Then typing that brand's website in demo mode shows your playbook.
+**To add a target company:** copy `src/config/research/_template.ts` to a new file (e.g. `brandname.ts`) and fill in every field from public, sourced information. Import it in `src/config/research/index.ts`, add it to the `companies` list, and set `enabled: true` once the team has reviewed it. Its page is `/for/<slug>`. `northpeak.ts` is a complete worked example.
+
+**To fill in `[DEMO BRAND]` (website generator):** open `src/config/demo.ts` and find the `demoBrand` block. Replace the placeholders, set `matchDomains` to a word from the brand's site (e.g. `["brandname"]`), and set `enabled: true`. Then typing that brand's website in demo mode shows your playbook.
 
 **Tool name:** change `toolName` at the top of `src/config/content.ts` (currently "Participation Playbook", replacing the `[TOOL NAME]` placeholder).
 
@@ -69,17 +74,19 @@ All files are in `src/config/`. Edit only the text inside the quotes.
 
 | URL | What |
 |---|---|
-| `/` | Generator: type a website and get a playbook |
-| `/p/[id]` | The shareable playbook. Each open is recorded as a view; the creator's own first view is skipped. |
-| `/admin` | Pipeline dashboard: every playbook, opened yes/no, view count, sprint requested, and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
-| `/kiosk` | Big-screen generator for the pop-up event. Results reset to the start screen after 90s of no interaction (set in `content.ts`). |
+| `/` | Index of prepared company pages (Envision's internal view) |
+| `/for/[slug]` | **The personal link sent to a target company's marketing lead.** It shows what we noticed, asks what they're after, and answers with AI ideas. Each open is recorded. An answer adds `?r=<id>` so the result can be reopened. |
+| `/admin` | Pipeline: every page with opened yes/no, views, **what they told us they're after**, sprint requested and lead score (Cold / Warm / Hot). Includes 12 sample rows. |
+| `/studio` | Website generator: type any website and get a playbook (`/p/[id]`) |
+| `/kiosk` | Big-screen version of the generator for the pop-up event. Resets after 90s of no interaction. |
 
 ## How it works
 
 - **Scraper** (`src/lib/scrape.ts`): fetches the homepage plus up to 3 same-domain pages that look like about/news/press/blog. It checks `robots.txt`, uses an 8s timeout per page, strips nav/footer/scripts, and caps text at ~15k characters. It never scrapes LinkedIn or social platforms.
 - **Generation** (`src/lib/generate.ts`): sends the scraped text and source URLs to Claude, through the API or the local Claude Code CLI, with the system prompt and requires strict JSON. The JSON is validated with zod and retried once if malformed. Source links are forced to pages that were actually read.
-- **Storage** (`src/lib/store.ts`): playbooks, views and leads live in `data/db.json`. Delete that file to reset.
-- **API routes**: `POST /api/generate`, `POST /api/view`, `POST /api/lead` (sprint requests and brand nominations).
+- **Storage** (`src/lib/store.ts`): playbooks, views, answers and leads live in `data/db.json`. Delete that file to reset.
+- **API routes**: `POST /api/suggest` (personalized answer from research plus need, falling back to the company's pre-written suggestion), `POST /api/generate` (website generator), `POST /api/view`, `POST /api/lead` (sprint requests and brand nominations).
+- In demo mode, `/for/<slug>` answers with the company's pre-written `fallback` suggestion after the fake loading sequence.
 
 ## Before the demo: checklist
 

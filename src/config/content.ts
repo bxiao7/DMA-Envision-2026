@@ -85,6 +85,67 @@ export const content = {
       "We couldn't finish this one live, so here's a sample playbook to show how it works.",
   },
 
+  // ── Personalized research page (/for/[company]) ─────────────
+  forPage: {
+    preparedFor: "Prepared for",
+    preparedBy: "Prepared by Envision",
+    sections: {
+      noticed: { number: "01", title: "What we noticed" },
+      ask: { number: "02", title: "What are you after?" },
+      opportunity: { number: "03", title: "The opportunity" },
+      concepts: { number: "04", title: "Three starting ideas" },
+      firstLook: { number: "05", title: "A first look" },
+      nextStep: { number: "06", title: "Next step" },
+    },
+    askIntro:
+      "Tell us what's missing in your marketing right now, or what you're hoping to do next. We'll answer with a few ideas the Envision way, built on what we already know about you.",
+    needLabel: "Pick any that fit",
+    /** Default quick picks. A company file can override these with needOptions. */
+    needOptions: [
+      "Standing out in a crowded category",
+      "Launching something new",
+      "Reaching a new or younger audience",
+      "Turning customers into a community",
+      "Getting more out of social",
+      "Making the brand feel more human",
+    ],
+    messageLabel: "In your own words (optional)",
+    messagePlaceholder: "e.g. We're launching in the US next spring and nobody there knows us yet.",
+    submit: "Show me what Envision would do",
+    submitBusy: "Thinking…",
+    errorEmpty: "Pick at least one option or tell us a little about what you're after.",
+    errorGeneric: "That didn't go through. Please try again.",
+    loadingSteps: [
+      "Reading your answer…",
+      "Matching it to our research…",
+      "Finding the participation angle…",
+      "Drafting ideas…",
+      "Laying out your page…",
+    ],
+    youSaid: "You told us",
+    tryAgain: "Ask about something else",
+    resultIntro: "Here's where we'd start.",
+    nextStep: {
+      headline: "Want to build this together?",
+      body: "Our team will run a free two-week sprint with yours: we'll take one of these ideas, shape it around your goals, and test it with real people before you commit a dollar of media.",
+      bullets: ["Two weeks, no cost", "One idea, sharpened and tested", "Your team in the room the whole time"],
+      bookButton: "Work with Envision",
+    },
+    footer: "Built only from public information and what you shared here; we haven't seen your internal data.",
+  },
+
+  // ── Home (/) : index of prepared pages ─────────────────────
+  home: {
+    eyebrow: "Envision · Signals",
+    headline: "Every brand gets a page built for them.",
+    subhead:
+      "We research each company's public story, send its marketing lead a personal link, and let them tell us what they need. Envision answers with ideas in seconds.",
+    listTitle: "Prepared pages",
+    openLabel: "Open page",
+    adminLink: "View pipeline",
+    studioLink: "Try the website generator",
+  },
+
   // ── Sprint form (modal) ─────────────────────────────────────
   sprintForm: {
     title: "Book your free sprint",

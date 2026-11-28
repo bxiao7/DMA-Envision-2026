@@ -50,13 +50,18 @@ export interface PlaybookRecord {
 }
 
 export interface ViewRecord {
+  /** A playbook id, or "for:<slug>" for a personalized research page. */
   playbookId: string;
   at: string;
 }
 
 export interface LeadRecord {
   id: string;
-  playbookId: string;
+  /** Set for leads from a generated playbook (/p/[id]). */
+  playbookId?: string;
+  /** Set for leads from a personalized research page (/for/[slug]). */
+  slug?: string;
+  responseId?: string;
   type: "sprint" | "nomination";
   createdAt: string;
   name?: string;
@@ -65,4 +70,39 @@ export interface LeadRecord {
   concept?: string;
   brandName?: string;
   website?: string;
+}
+
+/** What the AI returns for a personalized page, after the visitor says what they're after. */
+export const SuggestionSchema = z.object({
+  headline: z.string().min(1),
+  opportunity: z.string().min(1),
+  concepts: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        idea: z.string().min(1),
+        howTheyTakePart: z.string().min(1),
+        whyItFits: z.string().min(1),
+      }),
+    )
+    .min(2)
+    .transform((a) => a.slice(0, 3)),
+  mockPost: z.object({
+    conceptName: z.string().min(1),
+    eyebrow: z.string().min(1),
+    headline: z.string().min(1),
+    caption: z.string().min(1),
+  }),
+});
+export type Suggestion = z.infer<typeof SuggestionSchema>;
+
+/** A visitor's answer on a personalized page, plus the suggestion we showed them. */
+export interface ResponseRecord {
+  id: string;
+  slug: string;
+  createdAt: string;
+  needs: string[];
+  message: string;
+  source: "ai" | "fallback" | "demo";
+  suggestion: Suggestion;
 }

@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { content } from "@/config/content";
 
-export function SprintBooking({ playbookId, concepts }: { playbookId: string; concepts: string[] }) {
+export interface LeadTarget {
+  playbookId?: string;
+  slug?: string;
+  responseId?: string;
+}
+
+export function SprintBooking({ target, concepts, buttonLabel }: { target: LeadTarget; concepts: string[]; buttonLabel?: string }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,7 +40,7 @@ export function SprintBooking({ playbookId, concepts }: { playbookId: string; co
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, playbookId, type: "sprint" }),
+        body: JSON.stringify({ ...form, ...target, type: "sprint" }),
       });
       if (!res.ok) throw new Error();
       setDone(true);
@@ -59,7 +65,7 @@ export function SprintBooking({ playbookId, concepts }: { playbookId: string; co
         }}
         className="rounded-full bg-accent px-8 py-4 font-display text-lg font-semibold text-ink transition hover:bg-paper"
       >
-        {content.playbook.nextStep.bookButton}
+        {buttonLabel ?? content.playbook.nextStep.bookButton}
       </button>
 
       {open && (

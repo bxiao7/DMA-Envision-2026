@@ -5,21 +5,39 @@ import os from "node:os";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { AI_PROVIDER, ANTHROPIC_MODEL, CLI_MODEL } from "./config";
-import { PlaybookDataSchema, type PlaybookData } from "./types";
-import { RETRY_MESSAGE, SYSTEM_PROMPT, buildUserMessage } from "@/config/prompt";
+import { PlaybookDataSchema, SuggestionSchema, type PlaybookData, type Suggestion } from "./types";
+import {
+  RETRY_MESSAGE,
+  SUGGESTION_SYSTEM_PROMPT,
+  SYSTEM_PROMPT,
+  buildSuggestionMessage,
+  buildUserMessage,
+} from "@/config/prompt";
 import type { ScrapedPage } from "./scrape";
+import type { CompanyResearch } from "@/config/research";
 
-function parsePlaybook(raw: string, allowedUrls: string[]): PlaybookData | null {
+/** Which backend generates text: the Anthropic API (key) or the local Claude Code CLI (your login). */
+export function activeProvider(): "api" | "claude-cli" {
+  if (AI_PROVIDER === "api") return "api";
+  if (AI_PROVIDER === "claude-cli") return "claude-cli";
+  return process.env.ANTHROPIC_API_KEY ? "api" : "claude-cli";
+}
+
+function extractJson(raw: string): unknown {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
-  let json: unknown;
   try {
-    json = JSON.parse(raw.slice(start, end + 1));
+    return JSON.parse(raw.slice(start, end + 1));
   } catch {
     return null;
   }
-  const result = PlaybookDataSchema.safeParse(json);
+}
+
+// ── Generated playbook from a scraped website (/ and /kiosk) ────────────────
+
+function parsePlaybook(raw: string, allowedUrls: string[]): PlaybookData | null {
+  const result = PlaybookDataSchema.safeParse(extractJson(raw));
   if (!result.success) return null;
   const data = result.data;
   // Grounding guard: every source link must be one of the pages we actually read.
@@ -33,6 +51,60 @@ function parsePlaybook(raw: string, allowedUrls: string[]): PlaybookData | null 
   return data;
 }
 
+export async function generatePlaybook(pages: ScrapedPage[], signal?: AbortSignal): Promise<PlaybookData> {
+  const allowedUrls = pages.map((p) => p.url);
+  return generateStructured(SYSTEM_PROMPT, buildUserMessage(pages), (raw) => parsePlaybook(raw, allowedUrls), signal);
+}
+
+// ── Personalized suggestion from research + the visitor's need (/for/[slug]) ─
+
+export async function generateSuggestion(
+  research: CompanyResearch,
+  needs: string[],
+  message: string,
+  signal?: AbortSignal,
+): Promise<Suggestion> {
+  const user = buildSuggestionMessage({
+    company: research.company,
+    website: research.website,
+    research: research.research,
+    needs,
+    message,
+  });
+  return generateStructured(
+    SUGGESTION_SYSTEM_PROMPT,
+    user,
+    (raw) => {
+      const r = SuggestionSchema.safeParse(extractJson(raw));
+      return r.success ? r.data : null;
+    },
+    signal,
+  );
+}
+
+// ── Shared: call the model, parse, retry once ───────────────────────────────
+
+async function generateStructured<T>(
+  system: string,
+  user: string,
+  parse: (raw: string) => T | null,
+  signal?: AbortSignal,
+): Promise<T> {
+  let raw = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    raw = await runModel(system, user, attempt === 0 ? null : raw, signal);
+    const parsed = parse(raw);
+    if (parsed) return parsed;
+    console.warn(`[generate] malformed JSON on attempt ${attempt + 1}`);
+  }
+  throw new Error("model returned malformed JSON twice");
+}
+
+/** One model call. `previous` is set on the retry after a malformed reply. */
+async function runModel(system: string, user: string, previous: string | null, signal?: AbortSignal): Promise<string> {
+  return activeProvider() === "api" ? runApi(system, user, previous, signal) : runCli(system, user, previous, signal);
+}
+
 function textOf(msg: Anthropic.Message): string {
   return msg.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
@@ -40,46 +112,22 @@ function textOf(msg: Anthropic.Message): string {
     .join("");
 }
 
-/** Which backend generates playbooks: the Anthropic API (key) or the local Claude Code CLI (your login). */
-export function activeProvider(): "api" | "claude-cli" {
-  if (AI_PROVIDER === "api") return "api";
-  if (AI_PROVIDER === "claude-cli") return "claude-cli";
-  return process.env.ANTHROPIC_API_KEY ? "api" : "claude-cli";
-}
-
-/** Ask Claude for a playbook. Retries once if the JSON is malformed. Throws on failure. */
-export async function generatePlaybook(pages: ScrapedPage[], signal?: AbortSignal): Promise<PlaybookData> {
-  return activeProvider() === "api" ? generateViaApi(pages, signal) : generateViaCli(pages, signal);
-}
-
-async function generateViaApi(pages: ScrapedPage[], signal?: AbortSignal): Promise<PlaybookData> {
+async function runApi(system: string, user: string, previous: string | null, signal?: AbortSignal): Promise<string> {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   const client = new Anthropic({ maxRetries: 0, timeout: 40000 });
-  const allowedUrls = pages.map((p) => p.url);
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: buildUserMessage(pages) }];
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const msg = await client.messages.create(
-      {
-        model: ANTHROPIC_MODEL,
-        max_tokens: 4000,
-        system: SYSTEM_PROMPT,
-        messages,
-        output_config: { effort: "low" },
-      },
-      { signal },
-    );
-    if (msg.stop_reason === "refusal") throw new Error("model refused");
-    const raw = textOf(msg);
-    const parsed = parsePlaybook(raw, allowedUrls);
-    if (parsed) return parsed;
-    console.warn(`[generate] malformed JSON on attempt ${attempt + 1}`);
-    messages.push({ role: "assistant", content: raw || "{}" }, { role: "user", content: RETRY_MESSAGE });
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: user }];
+  if (previous !== null) {
+    messages.push({ role: "assistant", content: previous || "{}" }, { role: "user", content: RETRY_MESSAGE });
   }
-  throw new Error("model returned malformed JSON twice");
+  const msg = await client.messages.create(
+    { model: ANTHROPIC_MODEL, max_tokens: 4000, system, messages, output_config: { effort: "low" } },
+    { signal },
+  );
+  if (msg.stop_reason === "refusal") throw new Error("model refused");
+  return textOf(msg);
 }
 
-// ── Local Claude Code CLI (uses the Claude Code login on this machine) ──────
+// Local Claude Code CLI (uses the Claude Code login on this machine)
 
 function cliPath(): string {
   if (process.env.CLAUDE_CLI_PATH) return process.env.CLAUDE_CLI_PATH;
@@ -87,7 +135,8 @@ function cliPath(): string {
   return fs.existsSync(local) ? local : "claude";
 }
 
-function runCli(prompt: string, signal?: AbortSignal): Promise<string> {
+function runCli(system: string, user: string, previous: string | null, signal?: AbortSignal): Promise<string> {
+  const prompt = previous === null ? user : `${user}\n\n${RETRY_MESSAGE}`;
   return new Promise((resolve, reject) => {
     const args = [
       "-p",
@@ -98,7 +147,7 @@ function runCli(prompt: string, signal?: AbortSignal): Promise<string> {
       "--strict-mcp-config",
       "--setting-sources", "",
       "--no-session-persistence",
-      "--system-prompt", SYSTEM_PROMPT,
+      "--system-prompt", system,
     ];
     const child = spawn(cliPath(), args, { cwd: os.tmpdir(), env: process.env, stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
@@ -126,18 +175,4 @@ function runCli(prompt: string, signal?: AbortSignal): Promise<string> {
     });
     child.stdin.end(prompt);
   });
-}
-
-async function generateViaCli(pages: ScrapedPage[], signal?: AbortSignal): Promise<PlaybookData> {
-  const allowedUrls = pages.map((p) => p.url);
-  const base = buildUserMessage(pages);
-  let prompt = base;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await runCli(prompt, signal);
-    const parsed = parsePlaybook(raw, allowedUrls);
-    if (parsed) return parsed;
-    console.warn(`[generate:cli] malformed JSON on attempt ${attempt + 1}`);
-    prompt = `${base}\n\n${RETRY_MESSAGE}`;
-  }
-  throw new Error("model returned malformed JSON twice");
 }

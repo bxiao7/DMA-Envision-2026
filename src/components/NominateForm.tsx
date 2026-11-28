@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { content } from "@/config/content";
 
-export function NominateForm({ playbookId }: { playbookId: string }) {
+export function NominateForm({ playbookId, slug }: { playbookId?: string; slug?: string }) {
   const [brandName, setBrandName] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
@@ -17,7 +17,7 @@ export function NominateForm({ playbookId }: { playbookId: string }) {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playbookId, type: "nomination", brandName, website }),
+        body: JSON.stringify({ playbookId, slug, type: "nomination", brandName, website }),
       });
       if (!res.ok) throw new Error();
       setState("done");

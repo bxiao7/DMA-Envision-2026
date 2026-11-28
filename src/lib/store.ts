@@ -2,7 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { customAlphabet } from "nanoid";
-import type { LeadRecord, PlaybookRecord, ViewRecord } from "./types";
+import type { LeadRecord, PlaybookRecord, ResponseRecord, ViewRecord } from "./types";
 
 /**
  * Tiny JSON-file store (data/db.json). Never throws to callers:
@@ -12,6 +12,7 @@ interface DB {
   playbooks: PlaybookRecord[];
   views: ViewRecord[];
   leads: LeadRecord[];
+  responses: ResponseRecord[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -21,7 +22,7 @@ const g = globalThis as unknown as { __envisionDb?: DB };
 
 function load(): DB {
   if (g.__envisionDb) return g.__envisionDb;
-  let db: DB = { playbooks: [], views: [], leads: [] };
+  let db: DB = { playbooks: [], views: [], leads: [], responses: [] };
   try {
     if (fs.existsSync(DB_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -29,6 +30,7 @@ function load(): DB {
         playbooks: Array.isArray(parsed.playbooks) ? parsed.playbooks : [],
         views: Array.isArray(parsed.views) ? parsed.views : [],
         leads: Array.isArray(parsed.leads) ? parsed.leads : [],
+        responses: Array.isArray(parsed.responses) ? parsed.responses : [],
       };
     }
   } catch (err) {
@@ -63,11 +65,27 @@ export function getPlaybook(id: string): PlaybookRecord | undefined {
   return load().playbooks.find((p) => p.id === id);
 }
 
-export function recordView(playbookId: string) {
+/** key = a playbook id, or "for:<slug>" for a personalized page. Caller validates the key. */
+export function recordView(key: string) {
   const db = load();
-  if (!db.playbooks.some((p) => p.id === playbookId)) return;
-  db.views.push({ playbookId, at: new Date().toISOString() });
+  db.views.push({ playbookId: key, at: new Date().toISOString() });
   save(db);
+}
+
+export function playbookExists(id: string): boolean {
+  return load().playbooks.some((p) => p.id === id);
+}
+
+export function saveResponse(rec: Omit<ResponseRecord, "id" | "createdAt">): ResponseRecord {
+  const db = load();
+  const full: ResponseRecord = { ...rec, id: newId(), createdAt: new Date().toISOString() };
+  db.responses.push(full);
+  save(db);
+  return full;
+}
+
+export function getResponse(id: string): ResponseRecord | undefined {
+  return load().responses.find((r) => r.id === id);
 }
 
 export function saveLead(lead: Omit<LeadRecord, "id" | "createdAt">): LeadRecord {

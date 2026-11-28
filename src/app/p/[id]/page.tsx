@@ -158,7 +158,7 @@ export default async function PlaybookPage({ params, searchParams }: Props) {
                 </ul>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-                <SprintBooking playbookId={rec.id} concepts={d.concepts.map((c) => c.name)} />
+                <SprintBooking target={{ playbookId: rec.id }} concepts={d.concepts.map((c) => c.name)} />
                 <ForwardButton />
               </div>
             </div>

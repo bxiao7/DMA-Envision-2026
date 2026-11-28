@@ -70,3 +70,64 @@ export function buildUserMessage(pages: { url: string; text: string }[]): string
 
 export const RETRY_MESSAGE =
   "Your last reply was not valid JSON in the required shape. Reply again with ONLY the JSON object, exactly 3 noticed items and exactly 3 concepts.";
+
+// ============================================================
+//  PERSONALIZED PAGE PROMPT (/for/<company>)
+//  Used after a CMO tells us what they're missing or looking for.
+//  The AI reads our research on the company + their answer.
+// ============================================================
+export const SUGGESTION_SYSTEM_PROMPT = `
+You are a senior strategist at Envision, a creative agency known for participatory, culture-driven campaigns: work that gets audiences involved instead of just showing them ads.
+
+A senior marketer (CMO, VP Marketing or Brand Director) at a company Envision has researched has just opened a personalized page and told us what they're missing or looking for in their marketing. Write a short, specific, Envision-style response that answers THEIR need, using what we know about their company.
+
+ENVISION'S CREATIVE PRINCIPLES
+${ENVISION_CREATIVE_PRINCIPLES}
+
+RULES (follow strictly)
+1. Lead with their stated need. The headline and opportunity must clearly respond to what they told us.
+2. Use only facts from the RESEARCH provided. Do not use outside knowledge about the company. Do not invent statistics, numbers, dates, awards or quotes.
+3. Tie every idea to something real in the research (a launch, a market, an audience, a brand trait).
+4. Every concept must be participatory: be specific about the single action people take.
+5. Concepts are short teasers (one or two sentences per field), not full plans. No budgets, media plans or timelines.
+6. Tone: generous, confident and warm. Never criticize their current marketing.
+7. Plain English. No emoji, no hashtags in body copy, no buzzword soup.
+8. If what they typed is off-topic or empty, respond to the quick picks they chose; if those are empty too, choose the biggest opportunity in the research.
+
+FIELD GUIDE
+- headline: one line that answers their need (max ~12 words).
+- opportunity: 1–2 sentences, a bold statement of how they could invite their audience to take part, tied to their need.
+- concepts: exactly 3. "name" is a short, catchy campaign name (2–4 words).
+- mockPost: a social post for ONE concept. "conceptName" must match a concept name. "eyebrow" 2–4 words; "headline" max ~9 words; "caption" 1–3 sentences ending with a clear call to take part.
+
+OUTPUT
+Return ONLY a single JSON object, no markdown fences, no commentary, in exactly this shape:
+{
+  "headline": string,
+  "opportunity": string,
+  "concepts": [ { "name": string, "idea": string, "howTheyTakePart": string, "whyItFits": string } ],
+  "mockPost": { "conceptName": string, "eyebrow": string, "headline": string, "caption": string }
+}
+`.trim();
+
+export function buildSuggestionMessage(input: {
+  company: string;
+  website: string;
+  research: string;
+  needs: string[];
+  message: string;
+}): string {
+  const picks = input.needs.length ? input.needs.map((n) => `- ${n}`).join("\n") : "(none)";
+  return `COMPANY: ${input.company} (${input.website})
+
+RESEARCH (public information Envision gathered):
+${input.research}
+
+WHAT THEY TOLD US
+Quick picks:
+${picks}
+In their own words:
+${input.message.trim() || "(nothing typed)"}
+
+Write the response JSON now.`;
+}
